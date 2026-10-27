@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.shalevn41.moodjournal",
+  "appName": "יומן מצב רוח",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "always"
+  }
+}

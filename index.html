@@ -941,7 +941,8 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
 })();
 </script>
 <script>
-if ('serviceWorker' in navigator) {
+/* Only on the web. Inside the iOS/Android app the files are already on the device, and a service worker would only delay updates. */
+if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
 }
 </script>

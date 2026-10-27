@@ -1,3 +1,5 @@
 # test output and machine-specific settings
 mood-journal-1.pdf
 .claude/
+node_modules/
+www/
