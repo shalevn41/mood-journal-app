@@ -105,10 +105,19 @@
     };
   }
 
+  /* Asks the browser not to clear the journal when the device is low on space. Only in the installed app,
+     where browsers grant it silently; in a normal tab some browsers would show a permission prompt. */
+  function keepData() {
+    try {
+      var installed = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+      if (installed && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+    } catch (x) { /* ignore */ }
+  }
+
   window.MoodStore = {
     /* Resolves to the collection, or to null when this browser has no usable IndexedDB (then the page keeps its localStorage backup only). */
     open: function (name) {
-      return openDb().then(function (db) { return collection(db, name); }, function () { return null; });
+      return openDb().then(function (db) { keepData(); return collection(db, name); }, function () { return null; });
     }
   };
 })();
