@@ -1,0 +1,69 @@
+# Mood Journal 1 (יומן מצב רוח 1) — mobile app
+
+## What this project is
+
+A Hebrew, right-to-left mood journal (a CBT-style thought record). The owner built a working version as a single web page. That page is the source of truth and lives at `reference/original-artifact.html`. This project turns it into a real phone app.
+
+## The one rule that overrides everything
+
+The app must look and behave EXACTLY like `reference/original-artifact.html`. Same layout, same colours, same fonts, same Hebrew texts, same RTL direction, same light and dark themes, same cards, same emotion bank, same sliders, same table view, same PDF output.
+
+Do not redesign, "improve", rename, reorder or restyle anything. If you think something should change, ask the owner first and wait for the answer. Silent changes are the main way this project can fail.
+
+## What is allowed to change (and only this)
+
+The reference page runs inside Claude's artifact viewer, which gives it three things that will not exist in a real app. Replace exactly these, nothing else:
+
+| In the reference | Replace with | Why |
+|---|---|---|
+| `window.claude.use("db")` and `use("user")`: the shared database at `data/users/<id>/` (calls: `set`, `delete`, `orderBy().onSnapshot`) | A small storage module with the same behaviour (set, delete, list, subscribe) on top of IndexedDB. Keep it behind one interface so a cloud backend can be added later without touching the UI | The artifact database does not exist outside Claude |
+| `window.claude.use("downloads")` for the PDF | Web: download the Blob (or the share sheet when available). Native (Capacitor): write with `@capacitor/filesystem`, then open `@capacitor/share` | The artifact viewer's save dialog does not exist in a real app |
+| `<link>` to Google Fonts (Amatic SC 700, Varela Round) | The same two fonts bundled locally and loaded with `@font-face` | The app must work offline |
+
+Also adjust the small status text only where it would otherwise be false (for example "נשמר במכשיר"), and keep its look.
+
+Keep as they are: the data model, the localStorage backup under the key `mood-journal-1`, the autosave behaviour (about 700 ms after typing, flush when the page is hidden), and the PDF builder (canvas pages to JPEG to a landscape A4 PDF, with the right-to-left columns and the date and time column).
+
+## How to do stage 1 without drifting from the original
+
+1. Copy `reference/original-artifact.html` into the app as `index.html` verbatim, before changing anything. Run it and confirm it renders (it will say it is saving on this device only, because the Claude runtime is missing; that is expected).
+2. Make the three replacements from the table above in place, one at a time, testing after each.
+3. Only after it works and matches the reference, optionally split the CSS and JavaScript into separate files and add Vite. Splitting must not change a single pixel or behaviour.
+4. Add the web app manifest and service worker only in stage 2.
+
+## Data model of one entry
+
+`{ id, createdAt, updatedAt, event, thought, emotions: [{ n, v }], behavior, fff: [], body, bodyTags: [] }`
+
+`createdAt` and `updatedAt` are millisecond timestamps. `v` is the intensity from 0 to 100.
+
+## Technical choices
+
+Plain JavaScript, no UI framework, so nothing can drift visually. Vite for building. Later, Capacitor wraps the built web app for Android and iOS. Do not rewrite the app in React Native or Flutter.
+
+## How to work with the owner
+
+The owner reads Hebrew natively. Talk to him in Hebrew, and make every Hebrew response right-to-left. Before each action, say in one sentence why you are doing it. Work in small steps and show what he should see after each one. Prefer plain tables over bullet lists. Do not use dashes as bullet points.
+
+## Verification (do this after every stage)
+
+1. Run the app in a browser and take screenshots at phone width (about 400 px) in light and dark mode.
+2. Compare them against screenshots of `reference/original-artifact.html` rendered the same way. They must match.
+3. Fill one event with an emotion, a body sensation and a behaviour, reload, and confirm nothing was lost.
+4. Save a PDF with two events and check it: Hebrew reads right to left, colours match, each event has its date and time, the emotion bank is NOT in the PDF.
+
+## Privacy and safety (this is mental-health data)
+
+Never log entry text. No analytics, no third-party scripts, no network calls except fonts bundled locally. No secrets in the repository. If a cloud backend is added later, it needs encryption in transit and at rest, per-user access rules, and a clear consent screen. Ask the owner before adding any of it.
+
+## Branding
+
+Do not add the logo or the name of any third-party organization. The printed worksheet this journal was modelled on belongs to someone else. The current app deliberately contains none of its branding.
+
+## Roadmap (one stage at a time, wait for the owner's approval between stages)
+
+1. Standalone web app, identical to the reference, working offline with local storage.
+2. Installable on the phone from the browser (web app manifest and service worker).
+3. Capacitor wrapper: Android first, then iOS.
+4. Store listings, privacy policy, icon and splash screen.
+5. Optional: accounts and cloud sync, then a therapist view. Only after the owner has talked to real therapists.
