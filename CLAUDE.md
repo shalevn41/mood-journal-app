@@ -49,7 +49,7 @@ Journal 2 ("יומן מצב רוח 2") follows the order the owner wrote on the 
 
 `belief` is `null` until the slider is first moved. Journal 2 keeps its own localStorage key `mood-journal-2` and its own IndexedDB database `mood-journal-2`, so it never touches journal 1's data.
 
-The shelf ("היומנים שלי") lists the journals. Tapping a card grows it into the journal (view transition, fade fallback, no motion when reduced motion is requested). The app opens in the journal used last. Saving a PDF asks which journal to save, and each journal is saved as its own file; never combine journals in one PDF. Do not add the worksheet's college logo, college name or course name.
+The shelf ("היומנים שלי") lists the journals. Tapping a card grows it into the journal (view transition, fade fallback, no motion when reduced motion is requested). The app always opens on the shelf (returning from the background keeps the current screen). Saving a PDF asks which journal to save, and each journal is saved as its own file; never combine journals in one PDF. Do not add the worksheet's college logo, college name or course name.
 
 Screen look switch (added December 2026): a small button in the top row of every screen cycles automatic (follows the phone, the default) → light → dark. It only sets `data-theme` on `<html>` (the colour tokens for both themes are the original ones), saves the choice in localStorage under `mood-journal-theme`, and a tiny script in `<head>` applies it before the page is drawn. The PDF is always light.
 

@@ -1271,7 +1271,6 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
   $('pdfPick').addEventListener('click', function (ev) { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });
 
   /* ---------- shelf and moving between journals ---------- */
-  var LAST_KEY = 'mood-journal-last';
   var shelfCards = {};
   var current = null;
   journals.forEach(function (j) {
@@ -1302,7 +1301,6 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     if (id) {
       $('shelf').style.display = 'none';
       byId[id].show();
-      try { localStorage.setItem(LAST_KEY, id); } catch (x) { /* ignore */ }
     } else {
       $('app').classList.remove('wide');
       $('shelf').style.display = 'flex';
@@ -1349,13 +1347,10 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') journals.forEach(function (j) { j.flushAll(); }); });
   window.addEventListener('pagehide', function () { journals.forEach(function (j) { j.flushAll(); }); });
 
-  /* opens straight into the journal used last time, with the shelf one step back */
-  var last = null;
-  try { last = localStorage.getItem(LAST_KEY); } catch (x) { /* ignore */ }
-  if (!byId[last]) last = journals[0].cfg.id;
+  /* always opens on the shelf; opening a journal adds a history step, so the phone's back gesture returns here */
+  try { localStorage.removeItem('mood-journal-last'); } catch (x) { /* ignore: old key from the version that reopened the last journal */ }
   history.replaceState({ v: null }, '');
-  history.pushState({ v: last }, '');
-  render(last);
+  render(null);
 
   setTimeout(function () {
     Promise.all([window.MoodSaveFile || null].concat(journals.map(function (j) { return j.connect(); }))).then(function (res) {
