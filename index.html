@@ -246,6 +246,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
   background: var(--surface); color: var(--accent); border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
 }
 .theme { margin-inline-start: auto; }
+@media (min-width: 640px) { br.tbr { display: none; } }
 .theme svg { width: 18px; height: 18px; flex: none; }
 
 /* Journal 2: the thinking-error list (several can be picked) and the single belief slider */
@@ -426,6 +427,31 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         } }
       ],
       pdfCols: [0.11, 0.15, 0.16, 0.14, 0.15, 0.17, 0.12]
+    },
+    {
+      id: 'j3', title: 'מעקב שבועי: ״חייב / מוכרח / צריך״', titleLines: ['מעקב שבועי:', '״חייב / מוכרח / צריך״'],
+      sub: 'תיעוד אירועים יומיומיים שבהם עולה המילה ״חייב״, ״מוכרח״ או ״צריך״ — ובחינת היעד, הרגש והניסוח מחדש.',
+      lsKey: 'mood-journal-3', db: 'mood-journal-3', store: 'entries', pdfName: 'mood-journal-3.pdf',
+      fields: [
+        { type: 'text', key: 'situation', title: '1. מה קרה באירוע?', q: 'משפט או שניים על הסיטואציה', rows: 2, ph: 'כתוב כאן מה קרה' },
+        { type: 'text', key: 'mustStatement', title: '2. משפט ה״חייב / מוכרח / צריך״', q: 'המשפט שעלה באותו רגע', rows: 2, ph: 'כתוב כאן את המשפט שעלה' },
+        { type: 'choiceText', key: 'goalOrRuleDetails', choiceKey: 'classification', options: ['יעד', 'חוק'], choiceLabel: 'יעד או חוק',
+          title: '3. יעד או חוק? ומה היעד/המטרה?', q: 'יעד שבחרת לקדם או חוק נוקשה', rows: 2, ph: 'בחר למעלה יעד או חוק, וכתוב כאן מה היעד או המטרה' },
+        { type: 'text', key: 'dominantEmotion', title: '4. הרגש הדומיננטי', q: 'לחץ, כעס, תסכול, עייפות, אשמה וכו׳', rows: 2, ph: 'כתוב כאן מה הרגשת' },
+        { type: 'text', key: 'reframe', title: '5. ניסוח מחדש כיעד/בחירה', q: '״היעד שלי הוא...״ / ״חשוב לי כי...״', rows: 3, ph: 'כתוב כאן את הניסוח החדש' },
+        { type: 'text', key: 'feelingChanged', title: '5ב. האם משהו משתנה בהרגשה או בתגובה?', q: '', rows: 2, ph: 'כתוב כאן מה השתנה, אם בכלל' }
+      ],
+      columns: [
+        { head: '1. מה קרה באירוע?', small: 'משפט או שניים על הסיטואציה', w: 17, pdf: 'משפט או שניים על הסיטואציה', cell: function (e) { return e.situation.trim(); } },
+        { head: '2. משפט ה״חייב / מוכרח / צריך״', small: 'המשפט שעלה באותו רגע', w: 17, pdf: 'המשפט שעלה באותו רגע', cell: function (e) { return e.mustStatement.trim(); } },
+        { head: '3. יעד או חוק? ומה היעד/המטרה?', small: 'יעד שבחרת לקדם או חוק נוקשה', w: 18, pdf: 'יעד שבחרת לקדם או חוק נוקשה', cell: function (e) {
+          return [e.classification, e.goalOrRuleDetails.trim()].filter(Boolean).join(' — ');
+        } },
+        { head: '4. הרגש הדומיננטי', small: 'לחץ, כעס, תסכול, עייפות, אשמה וכו׳', w: 14, pdf: 'לחץ, כעס, תסכול, עייפות, אשמה וכו׳', cell: function (e) { return e.dominantEmotion.trim(); } },
+        { head: '5. ניסוח מחדש כיעד/בחירה', small: '״היעד שלי הוא...״ / ״חשוב לי כי...״', w: 18, pdf: '״היעד שלי הוא...״ / ״חשוב לי כי...״', cell: function (e) { return e.reframe.trim(); } },
+        { head: '5ב. האם משהו משתנה בהרגשה או בתגובה?', small: '', w: 16, pdf: '', cell: function (e) { return e.feelingChanged.trim(); } }
+      ],
+      pdfCols: [0.10, 0.15, 0.15, 0.16, 0.12, 0.17, 0.15]
     }
   ];
 
@@ -458,10 +484,15 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
   function setFill(sl) { sl.style.setProperty('--p', sl.value + '%'); }
   function field(title, question, forId, kids) {
     return h('div', { class: 'field' },
-      h('label', { class: 'flabel', for: forId }, h('b', { text: title }), h('span', { text: question })),
+      h('label', { class: 'flabel', for: forId }, h('b', { text: title }), question ? h('span', { text: question }) : null),
       h('div', { class: 'fbody' }, kids));
   }
   function whenShort(t) { return new Date(t).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+  /* a long title can name where it breaks on a phone, so a phrase like ״חייב / מוכרח / צריך״ stays whole */
+  function titleNodes(cfg) {
+    if (!cfg.titleLines) return [cfg.title];
+    return [cfg.titleLines[0] + ' ', h('br', { class: 'tbr' }), cfg.titleLines[1]];
+  }
   function countText(n) { return n === 0 ? 'עוד אין אירועים' : n === 1 ? 'אירוע אחד' : n + ' אירועים'; }
 
   var dl = null;
@@ -522,7 +553,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
 
     /* the journal's screen: same markup the single-journal page had, with ids made unique per journal */
     var statusEl = h('button', { type: 'button', class: 'status', 'data-state': 'wait', role: 'status', 'aria-live': 'polite' }, 'מתחבר…');
-    var titleEl = h('h1', { text: cfg.title });
+    var titleEl = h('h1', null, titleNodes(cfg));
     var tabFill = h('button', { type: 'button', role: 'tab', id: P + 'tab-fill', 'aria-selected': 'true', 'aria-controls': P + 'view-fill' }, 'מילוי היומן');
     var tabTable = h('button', { type: 'button', role: 'tab', id: P + 'tab-table', 'aria-selected': 'false', 'aria-controls': P + 'view-table' }, 'תצוגת טבלה');
     var cardsEl = h('div', { class: 'cards', style: 'display:flex;flex-direction:column;gap:16px;min-width:0' });
@@ -536,7 +567,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     var tbody = h('tbody');
     var table = h('table', null,
       h('thead', null, h('tr', null, cfg.columns.map(function (c) {
-        return h('th', { scope: 'col', style: 'width:' + c.w + '%' }, c.head, h('small', { text: c.small }));
+        return h('th', { scope: 'col', style: 'width:' + c.w + '%' }, c.head, c.small ? h('small', { text: c.small }) : null);
       }))), tbody);
     var viewTable = h('section', { id: P + 'view-table', role: 'tabpanel', 'aria-labelledby': P + 'tab-table', hidden: true, style: 'flex-direction:column;gap:12px;min-width:0' },
       h('div', { class: 'tools' }, copyBtn, pdfBtn), msgEl, fallbackBox, h('div', { class: 'tablewrap' }, table));
@@ -556,6 +587,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         if (f.type === 'text') e[f.key] = '';
         else if (f.type === 'emotions' || f.type === 'multi') e[f.key] = [];
         else if (f.type === 'chipsText') { e[f.key] = ''; e[f.tagsKey] = []; }
+        else if (f.type === 'choiceText') { e[f.key] = ''; e[f.choiceKey] = ''; }
         else if (f.type === 'slider') e[f.key] = null;
       });
       return e;
@@ -573,6 +605,10 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
           if (typeof v === 'string') b[f.key] = v;
           if (Array.isArray(r[f.tagsKey])) b[f.tagsKey] = r[f.tagsKey].slice();
         }
+        else if (f.type === 'choiceText') {
+          if (typeof v === 'string') b[f.key] = v;
+          if (f.options.indexOf(r[f.choiceKey]) >= 0) b[f.choiceKey] = r[f.choiceKey];
+        }
         else if (f.type === 'slider') { if (typeof v === 'number' && isFinite(v)) b[f.key] = Math.max(0, Math.min(100, v)); }
       });
       return b;
@@ -583,6 +619,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         if (f.type === 'text') return !!v.trim();
         if (f.type === 'emotions' || f.type === 'multi') return v.length > 0;
         if (f.type === 'chipsText') return !!v.trim() || e[f.tagsKey].length > 0;
+        if (f.type === 'choiceText') return !!v.trim() || !!e[f.choiceKey];
         if (f.type === 'slider') return v != null;
         return false;
       });
@@ -594,6 +631,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         if (f.type === 'emotions') o[f.key] = v.map(function (x) { return { n: x.n, v: x.v }; });
         else if (f.type === 'multi') o[f.key] = v.slice();
         else if (f.type === 'chipsText') { o[f.key] = v; o[f.tagsKey] = e[f.tagsKey].slice(); }
+        else if (f.type === 'choiceText') { o[f.choiceKey] = e[f.choiceKey]; o[f.key] = v; }
         else o[f.key] = v;
       });
       return o;
@@ -683,6 +721,23 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
           touch(id);
         });
         wrap.append(b);
+      });
+      return wrap;
+    }
+
+    /* exactly one of a few options (tap again to clear), same chips as the FFF buttons */
+    function choiceGroup(id, f) {
+      var wrap = h('div', { class: 'chips', role: 'group', 'aria-label': f.choiceLabel });
+      var btns = f.options.map(function (o) {
+        var b = h('button', { type: 'button', class: 'chip', 'aria-pressed': String(entries.get(id)[f.choiceKey] === o) }, o);
+        b.addEventListener('click', function () {
+          var e = entries.get(id);
+          e[f.choiceKey] = e[f.choiceKey] === o ? '' : o;
+          btns.forEach(function (x, i) { x.setAttribute('aria-pressed', String(e[f.choiceKey] === f.options[i])); });
+          touch(id);
+        });
+        wrap.append(b);
+        return b;
       });
       return wrap;
     }
@@ -831,6 +886,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         if (f.type === 'text') card.append(field(f.title, f.q, tid, textArea(id, f.key, tid, f.rows, f.ph)));
         else if (f.type === 'emotions') card.append(emotionField(id, f));
         else if (f.type === 'chipsText') card.append(field(f.title, f.q, tid, [chipGroup(id, f.tagsKey, f.tags(), f.tagsLabel), textArea(id, f.key, tid, f.rows, f.ph)]));
+        else if (f.type === 'choiceText') card.append(field(f.title, f.q, tid, [choiceGroup(id, f), textArea(id, f.key, tid, f.rows, f.ph)]));
         else if (f.type === 'multi') card.append(multiField(id, f));
         else if (f.type === 'slider') card.append(sliderField(id, f));
       });
@@ -1117,7 +1173,10 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       /* the header height needs a drawing context, so the first page is created before measuring */
       newPage();
       var subLines = PDF_SUB.map(function (s, i) { return wrap(s, colW[i] - 2 * PADX, '22px ' + FB); });
-      var HEAD_H = 24 + 40 + Math.max.apply(null, subLines.map(function (l) { return l.length; })) * 30 + 14;
+      /* long column titles (journal 3's questions) wrap onto more lines instead of being cut */
+      var headLines = PDF_HEAD.map(function (s, i) { return wrap(s, colW[i] - 2 * PADX, '32px ' + FB); });
+      var NH = Math.max.apply(null, headLines.map(function (l) { return l.length; }));
+      var HEAD_H = 24 + 40 * NH + Math.max.apply(null, subLines.map(function (l) { return l.length; })) * 30 + 14;
 
       function drawHeader() {
         ctx.fillStyle = PAL.teal;
@@ -1129,9 +1188,9 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         for (var j = 0; j < NC; j++) {
           ctx.fillStyle = PAL.tealInk;
           ctx.font = '32px ' + FB;
-          wrap(PDF_HEAD[j], colW[j] - 2 * PADX, '32px ' + FB).slice(0, 1).forEach(function (ln) { ctx.fillText(ln, colR[j] - PADX, y + 24 + 32); });
+          headLines[j].forEach(function (ln, k) { ctx.fillText(ln, colR[j] - PADX, y + 24 + 32 + k * 40); });
           ctx.font = '22px ' + FB;
-          subLines[j].forEach(function (ln, k) { ctx.fillText(ln, colR[j] - PADX, y + 24 + 40 + 24 + k * 30 - 4); });
+          subLines[j].forEach(function (ln, k) { ctx.fillText(ln, colR[j] - PADX, y + 24 + 40 * NH + 24 + k * 30 - 4); });
         }
         y += HEAD_H;
       }
@@ -1274,7 +1333,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
   var shelfCards = {};
   var current = null;
   journals.forEach(function (j) {
-    var title = h('span', { class: 'jcard-title', text: j.cfg.title });
+    var title = h('span', { class: 'jcard-title' }, titleNodes(j.cfg));
     var count = h('span', { class: 'jcard-count' });
     var b = h('button', { type: 'button', class: 'jcard' },
       h('span', { class: 'jcard-text' }, title, h('span', { class: 'jcard-sub', text: j.cfg.sub }), count),

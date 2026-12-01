@@ -51,6 +51,14 @@ Journal 2 ("יומן מצב רוח 2") follows the order the owner wrote on the 
 
 The shelf ("היומנים שלי") lists the journals. Tapping a card grows it into the journal (view transition, fade fallback, no motion when reduced motion is requested). The app always opens on the shelf (returning from the background keeps the current screen). Saving a PDF asks which journal to save, and each journal is saved as its own file; never combine journals in one PDF. Do not add the worksheet's college logo, college name or course name.
 
+Journal 3 ("מעקב שבועי: ״חייב / מוכרח / צריך״", added December 2026) keeps the six questions and hints of the owner's spec word for word. Entry:
+
+`{ id, createdAt, updatedAt, situation, mustStatement, classification, goalOrRuleDetails, dominantEmotion, reframe, feelingChanged }`
+
+`classification` is "יעד", "חוק" or empty. Journal 3 has its own localStorage key `mood-journal-3` and its own IndexedDB database `mood-journal-3`.
+
+Never put personal entry text into the code, not even as an example or a default. The repository is public, and the owner fills in his own entries on the device.
+
 Screen look switch (added December 2026): a small button in the top row of every screen cycles automatic (follows the phone, the default) → light → dark. It only sets `data-theme` on `<html>` (the colour tokens for both themes are the original ones), saves the choice in localStorage under `mood-journal-theme`, and a tiny script in `<head>` applies it before the page is drawn. The PDF is always light.
 
 ## Technical choices
