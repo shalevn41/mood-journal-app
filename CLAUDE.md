@@ -51,6 +51,8 @@ Journal 2 ("יומן מצב רוח 2") follows the order the owner wrote on the 
 
 The shelf ("היומנים שלי") lists the journals. Tapping a card grows it into the journal (view transition, fade fallback, no motion when reduced motion is requested). The app opens in the journal used last. Saving a PDF asks which journal to save, and each journal is saved as its own file; never combine journals in one PDF. Do not add the worksheet's college logo, college name or course name.
 
+Screen look switch (added December 2026): a small button in the top row of every screen cycles automatic (follows the phone, the default) → light → dark. It only sets `data-theme` on `<html>` (the colour tokens for both themes are the original ones), saves the choice in localStorage under `mood-journal-theme`, and a tiny script in `<head>` applies it before the page is drawn. The PDF is always light.
+
 ## Technical choices
 
 Plain JavaScript, no UI framework, so nothing can drift visually. Vite for building. Later, Capacitor wraps the built web app for Android and iOS. Do not rewrite the app in React Native or Flutter.
