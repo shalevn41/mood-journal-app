@@ -37,6 +37,20 @@ Keep as they are: the data model, the localStorage backup under the key `mood-jo
 
 `createdAt` and `updatedAt` are millisecond timestamps. `v` is the intensity from 0 to 100.
 
+## Journal 2 and the journal shelf (added with the owner's approval, December 2026)
+
+The app now holds several journals. Each journal is one definition in the `JOURNALS` list in `index.html` (texts, fields, table columns, PDF columns); the engine draws, saves, tabulates and prints it. A new journal from the owner's psychologist means adding one definition, not new screens.
+
+Journal 1 must stay exactly as above: same data model, same localStorage key `mood-journal-1`, same IndexedDB database `mood-journal-1`, same table and PDF.
+
+Journal 2 ("יומן מצב רוח 2") follows the order the owner wrote on the worksheet: event, thought, emotion and intensity, thinking error (pick one or more of the 10 thinking errors), alternative thought, belief in the alternative thought (0 to 100). Entry:
+
+`{ id, createdAt, updatedAt, event, thought, emotions: [{ n, v }], distortions: [1..10], alternative, belief }`
+
+`belief` is `null` until the slider is first moved. Journal 2 keeps its own localStorage key `mood-journal-2` and its own IndexedDB database `mood-journal-2`, so it never touches journal 1's data.
+
+The shelf ("היומנים שלי") lists the journals. Tapping a card grows it into the journal (view transition, fade fallback, no motion when reduced motion is requested). The app opens in the journal used last. Saving a PDF asks which journal to save, and each journal is saved as its own file; never combine journals in one PDF. Do not add the worksheet's college logo, college name or course name.
+
 ## Technical choices
 
 Plain JavaScript, no UI framework, so nothing can drift visually. Vite for building. Later, Capacitor wraps the built web app for Android and iOS. Do not rewrite the app in React Native or Flutter.

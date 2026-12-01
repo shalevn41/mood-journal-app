@@ -180,7 +180,6 @@ details.bank summary { cursor: pointer; padding: 10px; color: var(--accent); min
 .wrap.wide { max-width: 1100px; }
 table { border-collapse: collapse; width: 100%; table-layout: fixed; }
 th { background: var(--teal); color: var(--teal-ink); font-weight: 400; text-align: start; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th:nth-child(1) { width: 20%; } th:nth-child(2) { width: 22%; } th:nth-child(3) { width: 16%; } th:nth-child(4) { width: 21%; } th:nth-child(5) { width: 21%; }
 th small { display: block; font-size: .78rem; opacity: .9; margin-top: 2px; }
 td { padding: 12px 14px; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.7; overflow-wrap: anywhere; }
 td .cell { white-space: pre-wrap; }
@@ -204,57 +203,97 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
   td.none { display: block; padding: 22px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 }
 .msg { color: var(--muted); font-size: .9rem; margin: 0; min-height: 1.4em; }
-#fallback { width: 100%; min-height: 120px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 10px; overflow: auto; }
+.fallback { width: 100%; min-height: 120px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 10px; overflow: auto; }
 .note { color: var(--muted); font-size: .85rem; text-align: center; margin: 4px 0 0; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* Shelf: one card per journal. Tapping a card grows it into that journal (view transition), and "כל היומנים" shrinks it back. */
+.shelf { flex-direction: column; gap: 16px; min-width: 0; }
+.shelf-list { display: flex; flex-direction: column; gap: 14px; }
+.jcard {
+  font: inherit; text-align: start; display: flex; align-items: center; gap: 14px; width: 100%;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-inline-start: 6px solid var(--teal);
+  border-radius: 16px; padding: 18px 16px; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.jcard:hover { border-color: var(--accent); box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.jcard:active { transform: scale(.985); }
+.jcard-text { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.jcard-title { font-family: var(--font-display); font-weight: 700; font-size: 2.6rem; line-height: 1; color: var(--accent); width: fit-content; }
+.jcard-sub { color: var(--muted); font-size: .9rem; }
+.jcard-count { align-self: flex-start; margin-top: 6px; font-size: .8rem; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 3px 10px; }
+.jcard-go { font-size: 2.2rem; line-height: 1; color: var(--accent); }
+.back {
+  font: inherit; font-size: .9rem; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 0 14px 0 12px; margin-bottom: -6px; background: var(--surface); color: var(--accent);
+  border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
+}
+.back-arrow { font-size: 1.3rem; line-height: 1; }
+
+/* Journal 2: the thinking-error list (several can be picked) and the single belief slider */
+.opts { display: flex; flex-direction: column; gap: 8px; padding: 6px; }
+.opt {
+  font: inherit; text-align: start; display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 44px;
+  padding: 10px 12px; background: var(--chip); color: var(--ink); border: 1px solid transparent; border-radius: 12px; cursor: pointer;
+}
+.opt-n { flex: none; width: 26px; height: 26px; margin-top: 1px; border-radius: 50%; display: inline-grid; place-items: center; font-size: .8rem; background: var(--surface); color: var(--accent); font-variant-numeric: tabular-nums; }
+.opt-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.opt-t b { font-weight: 400; font-size: 1rem; }
+.opt-t small { font-size: .82rem; line-height: 1.4; opacity: .8; }
+.opt[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); }
+.opt[aria-pressed="true"] .opt-n { background: var(--chip-on-ink); color: var(--chip-on); }
+.pick.one.unset { background: var(--chip); }
+.pick.one.unset output { color: var(--muted); }
+.pick.one.unset input[type="range"] { opacity: .55; }
+
+/* PDF: small window that asks which journal to save */
+.dlg { width: min(420px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 20px; font: inherit; }
+.dlg[open] { animation: dlg-in .22s cubic-bezier(.2,.8,.2,1); }
+.dlg::backdrop { background: rgba(10, 12, 20, .45); }
+.dlg h2 { margin: 0; font-size: 1.15rem; color: var(--accent); }
+.dlg-sub { margin: 4px 0 14px; color: var(--muted); font-size: .9rem; }
+.dlg-list { display: flex; flex-direction: column; gap: 10px; }
+.dlg-opt {
+  font: inherit; text-align: start; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 52px;
+  padding: 10px 16px; background: var(--surface); color: var(--accent); border: 1px solid var(--accent); border-radius: 12px; cursor: pointer;
+}
+.dlg-opt b { font-weight: 400; }
+.dlg-opt small { color: var(--muted); font-size: .85rem; }
+.dlg-opt[aria-current="true"] { background: var(--accent-soft); }
+.dlg-cancel { font: inherit; width: 100%; min-height: 44px; margin-top: 12px; background: transparent; color: var(--muted); border: 0; border-radius: 10px; cursor: pointer; }
+@keyframes dlg-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* moving between the shelf and a journal */
+::view-transition-group(jcard), ::view-transition-group(jtitle) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+::view-transition-group(jcard) { overflow: hidden; border-radius: 16px; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
+@keyframes enter { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+#app.enter { animation: enter .3s cubic-bezier(.2,.8,.2,1); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+  #app.enter, .dlg[open] { animation: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
 </style>
 
 <div class="wrap" id="app" dir="rtl" lang="he">
-  <header class="top">
-    <div>
-      <h1>יומן מצב רוח 1</h1>
-      <p class="sub">אירוע, מחשבה, רגש, התנהגות וגוף</p>
-    </div>
-    <button type="button" id="status" class="status" data-state="wait" role="status" aria-live="polite">מתחבר…</button>
-  </header>
-
-  <nav class="tabs" role="tablist" aria-label="תצוגה">
-    <button type="button" role="tab" id="tab-fill" aria-selected="true" aria-controls="view-fill">מילוי היומן</button>
-    <button type="button" role="tab" id="tab-table" aria-selected="false" aria-controls="view-table">תצוגת טבלה</button>
-  </nav>
-
-  <section id="view-fill" role="tabpanel" aria-labelledby="tab-fill" style="display:flex;flex-direction:column;gap:16px;min-width:0">
-    <div id="cards" style="display:flex;flex-direction:column;gap:16px;min-width:0"></div>
-    <button type="button" id="add" class="add">+ הוספת אירוע</button>
+  <section id="shelf" class="shelf" aria-labelledby="shelf-title" style="display:none">
+    <header class="top">
+      <div>
+        <h1 id="shelf-title">היומנים שלי</h1>
+        <p class="sub">בחר יומן כדי למלא אותו או לראות את הטבלה שלו</p>
+      </div>
+    </header>
+    <div id="shelf-list" class="shelf-list"></div>
   </section>
-
-  <section id="view-table" role="tabpanel" aria-labelledby="tab-table" hidden style="flex-direction:column;gap:12px;min-width:0">
-    <div class="tools">
-      <button type="button" class="btn" id="copy">העתקת הטבלה</button>
-      <button type="button" class="btn" id="pdf" hidden>שמירה כקובץ PDF</button>
-    </div>
-    <p class="msg" id="msg" role="status" aria-live="polite"></p>
-    <div id="fallbackBox" hidden>
-      <textarea id="fallback" readonly aria-label="הטבלה להעתקה ידנית"></textarea>
-    </div>
-    <div class="tablewrap">
-      <table id="tbl">
-        <thead>
-          <tr>
-            <th scope="col">אירוע<small>מה קרה?</small></th>
-            <th scope="col">מחשבה<small>מה עבר לי בראש?</small></th>
-            <th scope="col">רגש ועוצמה<small>0 עד 100%</small></th>
-            <th scope="col">התנהגות<small>מה עשיתי? איך הגבתי?</small></th>
-            <th scope="col">סימפטומים גופניים<small>איזה תחושות היו?</small></th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <p class="note" id="note"></p>
+  <div id="journals" style="display:contents"></div>
 </div>
+
+<dialog id="pdfPick" class="dlg" aria-labelledby="pdfPick-title">
+  <h2 id="pdfPick-title">איזה יומן לשמור כקובץ PDF?</h2>
+  <p class="dlg-sub">כל יומן נשמר כקובץ נפרד.</p>
+  <div id="pdfPick-list" class="dlg-list"></div>
+  <button type="button" class="dlg-cancel" id="pdfPick-cancel">ביטול</button>
+</dialog>
 
 <script src="storage.js"></script>
 <script src="save-file.js"></script>
@@ -264,7 +303,10 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
   document.documentElement.lang = 'he';
   document.documentElement.dir = 'rtl';
 
-  var BANK = [
+  /* ---------- the journals ----------
+     Each journal is one definition: its texts, its fields (in the order of the printed worksheet), its table columns and its PDF columns.
+     Adding a journal later means adding one more definition here; the engine below draws, saves, tabulates and prints it. */
+  var BANK_1 = [
     ['עצוב', 'מדוכא', 'אומלל', 'נוגה', 'מדוכדך'],
     ['חרד', 'מודאג', 'מבוהל', 'מפוחד', 'מבועת', 'מתוח'],
     ['אשמה', 'חרטה', 'בושה', 'ייסורי מצפון'],
@@ -272,6 +314,17 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     ['בודד', 'לבד', 'דחוי', 'נטוש', 'לא אהוב'],
     ['מבוכה', 'אווילי', 'מושפל', 'לא בנוח', 'מובך'],
     ['חוסר תקווה', 'מיואש', 'פסימי', 'ייאוש'],
+    ['מתוסכל', 'תקוע', 'מובס', 'מנוצח'],
+    ['כועס', 'ממורמר', 'רוגז', 'מעוצבן', 'זועם', 'רותח', 'פגוע']
+  ];
+  var BANK_2 = [
+    ['עצוב', 'מדוכא', 'אומלל', 'נוגה', 'מדוכדך'],
+    ['חרד', 'מודאג', 'מבוהל', 'מפוחד', 'מבועת', 'מתוח', 'לחוץ'],
+    ['אשמה', 'חרטה', 'בושה', 'ייסורי מצפון'],
+    ['נחות', 'דפוק', 'חסר ערך', 'לקוי', 'פגום', 'לא יוצלח'],
+    ['בודד', 'לבד', 'דחוי', 'נטוש', 'לא אהוב'],
+    ['מבוכה', 'אווילי', 'מושפל', 'לא בנוח', 'מובך'],
+    ['חסר תקווה', 'מיואש', 'פסימי', 'ייאוש'],
     ['מתוסכל', 'תקוע', 'מובס', 'מנוצח'],
     ['כועס', 'ממורמר', 'רוגז', 'מעוצבן', 'זועם', 'רותח', 'פגוע']
   ];
@@ -283,19 +336,81 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     'הזעה', 'חום בפנים', 'צמרמורת', 'קור בידיים', 'עקצוצים בידיים או ברגליים',
     'רעד', 'חולשה', 'עייפות', 'כבדות בגוף', 'חוסר מנוחה', 'קושי להירדם'
   ];
-  var HEAD = ['אירוע', 'מחשבה', 'רגש ועוצמה', 'התנהגות', 'סימפטומים גופניים'];
-  var LS_KEY = 'mood-journal-1';
+  var DISTORTIONS = [
+    [1, 'הכללת יתר', 'כשאירוע בודד נראה כדפוס קבוע שלא ישתנה ושיתרחש תמיד'],
+    [2, 'קריאת מחשבות', 'ניחוש "וידיעה" מה האדם האחר חושב עליי'],
+    [3, 'הצמדת תוויות', 'במקום למשל אמירה "טעיתי", תיוג: "אני דפוק" / "אני אפס"'],
+    [4, 'חשיבת משפטי חייב', 'חייב / מוכרח / צריך, שימוש תכוף במילים אלה'],
+    [5, 'קפיצה למסקנות', 'כשהן חסרות בסיס'],
+    [6, 'הכל או לא כלום', 'ראייה של דברים ומצבים ב"שחור – לבן", חשיבה דיכוטומית'],
+    [7, 'חיזוי עתידות', 'ניחוש "וידיעה" מה יקרה בהמשך'],
+    [8, 'הגדלת שלילי והקטנת חיובי', 'התעלמות מכל דבר חיובי והגדלת כל דבר שלילי'],
+    [9, 'האשמה עצמית/אחרים', 'האשמת עצמי או אחרים כשהאחריות אינה שלי/שלהם'],
+    [10, 'טיעונים רגשיים', 'הסקת מסקנות על סמך רגשות במקום על סמך עובדות']
+  ];
+  function emotionsText(e) { return e.emotions.map(function (x) { return x.n + ' · ' + x.v + '%'; }).join('\n'); }
 
-  var entries = new Map();
-  var unsynced = new Set();
-  var drafts = new Set();
-  var timers = new Map();
-  var inflight = new Set();
-  var again = new Set();
-  var col = null, ready = false, firstSnap = true, errored = false, tableVisible = false, dl = null;
+  var JOURNALS = [
+    {
+      id: 'j1', title: 'יומן מצב רוח 1', sub: 'אירוע, מחשבה, רגש, התנהגות וגוף',
+      lsKey: 'mood-journal-1', db: 'mood-journal-1', store: 'entries', pdfName: 'mood-journal-1.pdf',
+      fields: [
+        { type: 'text', key: 'event', title: 'אירוע', q: 'מה קרה?', rows: 2, ph: 'כתוב כאן מה קרה' },
+        { type: 'text', key: 'thought', title: 'מחשבה', q: 'מה עבר לי בראש?', rows: 2, ph: 'כתוב כאן מה עבר לך בראש' },
+        { type: 'emotions', key: 'emotions', title: 'רגש ועוצמה', q: 'איזה רגש/ות הרגשתי ובאיזו עוצמה (0 עד 100%)', bank: BANK_1 },
+        { type: 'chipsText', key: 'behavior', tagsKey: 'fff', title: 'התנהגות', q: 'מה עשיתי? איך הגבתי? FFF', rows: 3,
+          ph: 'פרט כאן מה עשית ואיך הגבת, בנוסף לכפתורים שסימנת למעלה', tagsLabel: 'FFF',
+          tags: function () { return FFF.map(function (f) { return [f[0], h('span', null, f[1], h('small', { text: f[2] }))]; }); } },
+        { type: 'chipsText', key: 'body', tagsKey: 'bodyTags', title: 'סימפטומים גופניים', q: 'האם היו תחושות גופניות? איזה?', rows: 2,
+          ph: 'תאר כאן במילים שלך מה הרגשת בגוף', tagsLabel: 'תחושות גופניות',
+          tags: function () { return BODY.map(function (t) { return [t, t]; }); } }
+      ],
+      columns: [
+        { head: 'אירוע', small: 'מה קרה?', w: 20, pdf: 'מה קרה?', cell: function (e) { return e.event.trim(); } },
+        { head: 'מחשבה', small: 'מה עבר לי בראש?', w: 22, pdf: 'מה עבר לי בראש?', cell: function (e) { return e.thought.trim(); } },
+        { head: 'רגש ועוצמה', small: '0 עד 100%', w: 16, pdf: 'איזה רגש/ות הרגשתי ובאיזו עוצמה (0 עד 100%)', cell: emotionsText },
+        { head: 'התנהגות', small: 'מה עשיתי? איך הגבתי?', w: 21, pdf: 'מה עשיתי? איך הגבתי? FFF', cell: function (e) {
+          var fffTxt = e.fff.map(function (k) { var f = FFF.find(function (x) { return x[0] === k; }); return f ? f[1] : k; }).join(' · ');
+          return [fffTxt, e.behavior.trim()].filter(Boolean).join('\n');
+        } },
+        { head: 'סימפטומים גופניים', small: 'איזה תחושות היו?', w: 21, pdf: 'האם היו תחושות גופניות? איזה?', cell: function (e) {
+          return [e.bodyTags.join(' · '), e.body.trim()].filter(Boolean).join('\n');
+        } }
+      ],
+      pdfCols: [0.12, 0.17, 0.19, 0.16, 0.18, 0.18]
+    },
+    {
+      id: 'j2', title: 'יומן מצב רוח 2', sub: 'אירוע, מחשבה, רגש, טעות חשיבה ומחשבה חלופית',
+      lsKey: 'mood-journal-2', db: 'mood-journal-2', store: 'entries', pdfName: 'mood-journal-2.pdf',
+      fields: [
+        { type: 'text', key: 'event', title: 'אירוע', q: 'מה קרה? עם מי? במה הבחנתי? למה הגבתי?', rows: 2, ph: 'כתוב כאן מה קרה' },
+        { type: 'text', key: 'thought', title: 'מחשבה', q: 'מה עבר לי בראש? מה הכי הטריד אותי?', rows: 2, ph: 'כתוב כאן מה עבר לך בראש' },
+        { type: 'emotions', key: 'emotions', title: 'רגש ועוצמה', q: 'איזה רגש/ות הרגשתי ובאיזו עוצמה (0 עד 100%)', bank: BANK_2 },
+        { type: 'multi', key: 'distortions', title: 'טעות חשיבה', q: 'מהי טעות החשיבה שאני מבצע באירוע הזה?', items: DISTORTIONS,
+          hint: 'לחץ על טעות החשיבה שזיהית. אפשר לבחור יותר מאחת.' },
+        { type: 'text', key: 'alternative', title: 'מחשבה חלופית', q: 'איזו מחשבה חלופית, מבוססת עובדות מציאות, אני יכול לומר לעצמי?', rows: 3,
+          ph: 'כתוב כאן מחשבה חלופית שמבוססת על עובדות' },
+        { type: 'slider', key: 'belief', title: 'עוצמת האמונה במחשבה החלופית', q: 'כמה אני מאמין במחשבה החלופית (0 עד 100%)',
+          name: 'אמונה במחשבה החלופית', hint: 'עוד לא סימנת. הזז את הסליידר לפי כמה אתה מאמין במחשבה החלופית.' }
+      ],
+      columns: [
+        { head: 'אירוע', small: 'מה קרה?', w: 17, pdf: 'מה קרה? עם מי? במה הבחנתי? למה הגבתי?', cell: function (e) { return e.event.trim(); } },
+        { head: 'מחשבה', small: 'מה עבר לי בראש?', w: 18, pdf: 'מה עבר לי בראש? מה הכי הטריד אותי?', cell: function (e) { return e.thought.trim(); } },
+        { head: 'רגש ועוצמה', small: '0 עד 100%', w: 15, pdf: 'איזה רגש/ות הרגשתי ובאיזו עוצמה (0 עד 100%)', cell: emotionsText },
+        { head: 'טעות חשיבה', small: 'מהי טעות החשיבה?', w: 17, pdf: 'מהי טעות החשיבה שאני מבצע באירוע הזה?', cell: function (e) {
+          return e.distortions.map(function (k) { var d = DISTORTIONS.find(function (x) { return x[0] === k; }); return d ? d[1] : ''; }).filter(Boolean).join('\n');
+        } },
+        { head: 'מחשבה חלופית', small: 'מה אני יכול לומר לעצמי?', w: 20, pdf: 'איזו מחשבה חלופית, מבוססת עובדות, אני יכול לומר לעצמי?', cell: function (e) { return e.alternative.trim(); } },
+        { head: 'עוצמת אמונה', small: 'במחשבה החלופית', w: 13, pdf: 'כמה אני מאמין במחשבה החלופית (0 עד 100%)', cell: function (e) {
+          return e.belief == null ? '' : e.belief + '%';
+        } }
+      ],
+      pdfCols: [0.11, 0.15, 0.16, 0.14, 0.15, 0.17, 0.12]
+    }
+  ];
 
+  /* ---------- shared helpers ---------- */
   function $(id) { return document.getElementById(id); }
-  var cardsEl = $('cards');
 
   function h(tag, props) {
     var el = document.createElement(tag);
@@ -315,386 +430,567 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     }
     return el;
   }
-
-  /* ---------- data helpers ---------- */
-  function newEntry() {
-    var now = Date.now();
-    return { id: 'e' + now.toString(36) + Math.random().toString(36).slice(2, 6), createdAt: now, updatedAt: now,
-      event: '', thought: '', emotions: [], behavior: '', fff: [], body: '', bodyTags: [] };
-  }
-  function norm(id, r) {
-    var b = newEntry();
-    b.id = id;
-    ['createdAt', 'updatedAt'].forEach(function (k) { if (typeof r[k] === 'number') b[k] = r[k]; });
-    ['event', 'thought', 'behavior', 'body'].forEach(function (k) { if (typeof r[k] === 'string') b[k] = r[k]; });
-    if (Array.isArray(r.emotions)) b.emotions = r.emotions.filter(function (x) { return x && typeof x.n === 'string'; }).map(function (x) { return { n: x.n, v: Number(x.v) || 0 }; });
-    if (Array.isArray(r.fff)) b.fff = r.fff.slice();
-    if (Array.isArray(r.bodyTags)) b.bodyTags = r.bodyTags.slice();
-    return b;
-  }
-  function hasContent(e) {
-    return !!(e.event.trim() || e.thought.trim() || e.behavior.trim() || e.body.trim() || e.emotions.length || e.fff.length || e.bodyTags.length);
-  }
-  function plain(e) {
-    return { createdAt: e.createdAt, updatedAt: e.updatedAt, event: e.event, thought: e.thought, emotions: e.emotions.map(function (x) { return { n: x.n, v: x.v }; }),
-      behavior: e.behavior, fff: e.fff.slice(), body: e.body, bodyTags: e.bodyTags.slice() };
-  }
-
-  /* ---------- device backup ---------- */
-  function lsLoad() { try { return JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (x) { return null; } }
-  function lsSave() {
-    try {
-      var list = [];
-      entries.forEach(function (e) { if (!drafts.has(e.id)) list.push(e); });
-      localStorage.setItem(LS_KEY, JSON.stringify({ entries: list, unsynced: Array.from(unsynced) }));
-    } catch (x) { /* storage may be unavailable */ }
-  }
-
-  /* ---------- saving ---------- */
-  function updateStatus() {
-    var s = $('status'), state, text, note;
-    if (!ready) { state = 'wait'; text = 'מתחבר…'; note = ''; }
-    else if (!col) { state = 'local'; text = 'נשמר במכשיר בלבד'; note = 'השמירה כרגע רק כגיבוי בדפדפן, כי האחסון של האפליקציה לא זמין.'; }
-    else if (errored) { state = 'err'; text = 'השמירה נכשלה · לחץ לניסיון חוזר'; note = 'מה שכתבת עדיין שמור במכשיר וננסה לשמור שוב.'; }
-    else if (unsynced.size) { state = 'saving'; text = 'שומר…'; note = ''; }
-    else { state = 'ok'; text = 'הכול נשמר'; note = 'כל מה שנכתב נשמר אוטומטית ונשאר גם אחרי סגירת הדף.'; }
-    s.dataset.state = state;
-    s.textContent = text;
-    $('note').textContent = note;
-  }
-  function schedule(id, delay) {
-    clearTimeout(timers.get(id));
-    timers.set(id, setTimeout(function () { flush(id); }, delay == null ? 700 : delay));
-  }
-  function flush(id) {
-    clearTimeout(timers.get(id));
-    timers.delete(id);
-    var e = entries.get(id);
-    if (!e || !col || drafts.has(id)) return Promise.resolve();
-    if (inflight.has(id)) { again.add(id); return Promise.resolve(); }
-    inflight.add(id);
-    var stamp = e.updatedAt;
-    return col.doc(id).set(plain(e)).then(function () {
-      errored = false;
-      var cur = entries.get(id);
-      if (cur && cur.updatedAt === stamp) { unsynced.delete(id); lsSave(); }
-    }).catch(function () {
-      errored = true;
-      schedule(id, 8000);
-    }).then(function () {
-      inflight.delete(id);
-      if (again.delete(id)) schedule(id, 0);
-      updateStatus();
-    });
-  }
-  function flushAll() { unsynced.forEach(function (id) { flush(id); }); }
-  function touch(id) {
-    var e = entries.get(id);
-    if (!e) return;
-    e.updatedAt = Math.max(Date.now(), e.updatedAt + 1);
-    drafts.delete(id);
-    unsynced.add(id);
-    lsSave();
-    updateStatus();
-    schedule(id);
-    if (tableVisible) renderTable();
-  }
-
-  /* ---------- cards ---------- */
   function autosize(ta) {
     if (!ta.scrollHeight) return;
     ta.style.height = 'auto';
     ta.style.height = ta.scrollHeight + 'px';
   }
   function setFill(sl) { sl.style.setProperty('--p', sl.value + '%'); }
-
   function field(title, question, forId, kids) {
     return h('div', { class: 'field' },
       h('label', { class: 'flabel', for: forId }, h('b', { text: title }), h('span', { text: question })),
       h('div', { class: 'fbody' }, kids));
   }
-  function textArea(id, key, tid, rows, ph) {
-    var ta = h('textarea', { id: tid, rows: rows || 2, placeholder: ph || '' });
-    ta.value = entries.get(id)[key];
-    ta.addEventListener('input', function () {
-      entries.get(id)[key] = ta.value;
-      autosize(ta);
-      touch(id);
-    });
-    return ta;
-  }
-  function chipGroup(id, key, items, labelledBy) {
-    var wrap = h('div', { class: 'chips', role: 'group', 'aria-label': labelledBy });
-    items.forEach(function (it) {
-      var on = entries.get(id)[key].indexOf(it[0]) >= 0;
-      var b = h('button', { type: 'button', class: 'chip', 'aria-pressed': String(on) }, it[1]);
-      b.addEventListener('click', function () {
-        var arr = entries.get(id)[key];
-        var i = arr.indexOf(it[0]);
-        if (i < 0) arr.push(it[0]); else arr.splice(i, 1);
-        b.setAttribute('aria-pressed', String(i < 0));
+  function whenShort(t) { return new Date(t).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+  function countText(n) { return n === 0 ? 'עוד אין אירועים' : n === 1 ? 'אירוע אחד' : n + ' אירועים'; }
+
+  var dl = null;
+
+  /* ---------- one journal ---------- */
+  function Journal(cfg) {
+    var FIELDS = cfg.fields;
+    var HEAD = cfg.columns.map(function (c) { return c.head; });
+    var entries = new Map();
+    var unsynced = new Set();
+    var drafts = new Set();
+    var timers = new Map();
+    var inflight = new Set();
+    var again = new Set();
+    var col = null, ready = false, firstSnap = true, errored = false, tableVisible = false;
+    var P = cfg.id + '-';
+
+    /* the journal's screen: same markup the single-journal page had, with ids made unique per journal */
+    var statusEl = h('button', { type: 'button', class: 'status', 'data-state': 'wait', role: 'status', 'aria-live': 'polite' }, 'מתחבר…');
+    var titleEl = h('h1', { text: cfg.title });
+    var tabFill = h('button', { type: 'button', role: 'tab', id: P + 'tab-fill', 'aria-selected': 'true', 'aria-controls': P + 'view-fill' }, 'מילוי היומן');
+    var tabTable = h('button', { type: 'button', role: 'tab', id: P + 'tab-table', 'aria-selected': 'false', 'aria-controls': P + 'view-table' }, 'תצוגת טבלה');
+    var cardsEl = h('div', { class: 'cards', style: 'display:flex;flex-direction:column;gap:16px;min-width:0' });
+    var addBtn = h('button', { type: 'button', class: 'add' }, '+ הוספת אירוע');
+    var viewFill = h('section', { id: P + 'view-fill', role: 'tabpanel', 'aria-labelledby': P + 'tab-fill', style: 'display:flex;flex-direction:column;gap:16px;min-width:0' }, cardsEl, addBtn);
+    var copyBtn = h('button', { type: 'button', class: 'btn' }, 'העתקת הטבלה');
+    var pdfBtn = h('button', { type: 'button', class: 'btn', hidden: true }, 'שמירה כקובץ PDF');
+    var msgEl = h('p', { class: 'msg', role: 'status', 'aria-live': 'polite' });
+    var fallbackTa = h('textarea', { class: 'fallback', readonly: true, 'aria-label': 'הטבלה להעתקה ידנית' });
+    var fallbackBox = h('div', { hidden: true }, fallbackTa);
+    var tbody = h('tbody');
+    var table = h('table', null,
+      h('thead', null, h('tr', null, cfg.columns.map(function (c) {
+        return h('th', { scope: 'col', style: 'width:' + c.w + '%' }, c.head, h('small', { text: c.small }));
+      }))), tbody);
+    var viewTable = h('section', { id: P + 'view-table', role: 'tabpanel', 'aria-labelledby': P + 'tab-table', hidden: true, style: 'flex-direction:column;gap:12px;min-width:0' },
+      h('div', { class: 'tools' }, copyBtn, pdfBtn), msgEl, fallbackBox, h('div', { class: 'tablewrap' }, table));
+    var noteEl = h('p', { class: 'note' });
+    var backBtn = h('button', { type: 'button', class: 'back', 'aria-label': 'חזרה לכל היומנים' }, h('span', { class: 'back-arrow', 'aria-hidden': 'true', text: '›' }), 'כל היומנים');
+    var root = h('div', { class: 'journal', 'data-journal': cfg.id, style: 'display:none' },
+      backBtn,
+      h('header', { class: 'top' }, h('div', null, titleEl, h('p', { class: 'sub', text: cfg.sub })), statusEl),
+      h('nav', { class: 'tabs', role: 'tablist', 'aria-label': 'תצוגה' }, tabFill, tabTable),
+      viewFill, viewTable, noteEl);
+
+    /* ---------- data helpers ---------- */
+    function newEntry() {
+      var now = Date.now();
+      var e = { id: 'e' + now.toString(36) + Math.random().toString(36).slice(2, 6), createdAt: now, updatedAt: now };
+      FIELDS.forEach(function (f) {
+        if (f.type === 'text') e[f.key] = '';
+        else if (f.type === 'emotions' || f.type === 'multi') e[f.key] = [];
+        else if (f.type === 'chipsText') { e[f.key] = ''; e[f.tagsKey] = []; }
+        else if (f.type === 'slider') e[f.key] = null;
+      });
+      return e;
+    }
+    function norm(id, r) {
+      var b = newEntry();
+      b.id = id;
+      ['createdAt', 'updatedAt'].forEach(function (k) { if (typeof r[k] === 'number') b[k] = r[k]; });
+      FIELDS.forEach(function (f) {
+        var v = r[f.key];
+        if (f.type === 'text') { if (typeof v === 'string') b[f.key] = v; }
+        else if (f.type === 'emotions') { if (Array.isArray(v)) b[f.key] = v.filter(function (x) { return x && typeof x.n === 'string'; }).map(function (x) { return { n: x.n, v: Number(x.v) || 0 }; }); }
+        else if (f.type === 'multi') { if (Array.isArray(v)) b[f.key] = v.filter(function (x) { return typeof x === 'number'; }); }
+        else if (f.type === 'chipsText') {
+          if (typeof v === 'string') b[f.key] = v;
+          if (Array.isArray(r[f.tagsKey])) b[f.tagsKey] = r[f.tagsKey].slice();
+        }
+        else if (f.type === 'slider') { if (typeof v === 'number' && isFinite(v)) b[f.key] = Math.max(0, Math.min(100, v)); }
+      });
+      return b;
+    }
+    function hasContent(e) {
+      return FIELDS.some(function (f) {
+        var v = e[f.key];
+        if (f.type === 'text') return !!v.trim();
+        if (f.type === 'emotions' || f.type === 'multi') return v.length > 0;
+        if (f.type === 'chipsText') return !!v.trim() || e[f.tagsKey].length > 0;
+        if (f.type === 'slider') return v != null;
+        return false;
+      });
+    }
+    function plain(e) {
+      var o = { createdAt: e.createdAt, updatedAt: e.updatedAt };
+      FIELDS.forEach(function (f) {
+        var v = e[f.key];
+        if (f.type === 'emotions') o[f.key] = v.map(function (x) { return { n: x.n, v: x.v }; });
+        else if (f.type === 'multi') o[f.key] = v.slice();
+        else if (f.type === 'chipsText') { o[f.key] = v; o[f.tagsKey] = e[f.tagsKey].slice(); }
+        else o[f.key] = v;
+      });
+      return o;
+    }
+
+    /* ---------- device backup ---------- */
+    function lsLoad() { try { return JSON.parse(localStorage.getItem(cfg.lsKey) || 'null'); } catch (x) { return null; } }
+    function lsSave() {
+      try {
+        var list = [];
+        entries.forEach(function (e) { if (!drafts.has(e.id)) list.push(e); });
+        localStorage.setItem(cfg.lsKey, JSON.stringify({ entries: list, unsynced: Array.from(unsynced) }));
+      } catch (x) { /* storage may be unavailable */ }
+    }
+
+    /* ---------- saving ---------- */
+    function updateStatus() {
+      var state, text, note;
+      if (!ready) { state = 'wait'; text = 'מתחבר…'; note = ''; }
+      else if (!col) { state = 'local'; text = 'נשמר במכשיר בלבד'; note = 'השמירה כרגע רק כגיבוי בדפדפן, כי האחסון של האפליקציה לא זמין.'; }
+      else if (errored) { state = 'err'; text = 'השמירה נכשלה · לחץ לניסיון חוזר'; note = 'מה שכתבת עדיין שמור במכשיר וננסה לשמור שוב.'; }
+      else if (unsynced.size) { state = 'saving'; text = 'שומר…'; note = ''; }
+      else { state = 'ok'; text = 'הכול נשמר'; note = 'כל מה שנכתב נשמר אוטומטית ונשאר גם אחרי סגירת הדף.'; }
+      statusEl.dataset.state = state;
+      statusEl.textContent = text;
+      noteEl.textContent = note;
+    }
+    function schedule(id, delay) {
+      clearTimeout(timers.get(id));
+      timers.set(id, setTimeout(function () { flush(id); }, delay == null ? 700 : delay));
+    }
+    function flush(id) {
+      clearTimeout(timers.get(id));
+      timers.delete(id);
+      var e = entries.get(id);
+      if (!e || !col || drafts.has(id)) return Promise.resolve();
+      if (inflight.has(id)) { again.add(id); return Promise.resolve(); }
+      inflight.add(id);
+      var stamp = e.updatedAt;
+      return col.doc(id).set(plain(e)).then(function () {
+        errored = false;
+        var cur = entries.get(id);
+        if (cur && cur.updatedAt === stamp) { unsynced.delete(id); lsSave(); }
+      }).catch(function () {
+        errored = true;
+        schedule(id, 8000);
+      }).then(function () {
+        inflight.delete(id);
+        if (again.delete(id)) schedule(id, 0);
+        updateStatus();
+      });
+    }
+    function flushAll() { unsynced.forEach(function (id) { flush(id); }); }
+    function touch(id) {
+      var e = entries.get(id);
+      if (!e) return;
+      e.updatedAt = Math.max(Date.now(), e.updatedAt + 1);
+      drafts.delete(id);
+      unsynced.add(id);
+      lsSave();
+      updateStatus();
+      schedule(id);
+      if (tableVisible) renderTable();
+    }
+
+    /* ---------- cards ---------- */
+    function textArea(id, key, tid, rows, ph) {
+      var ta = h('textarea', { id: tid, rows: rows || 2, placeholder: ph || '' });
+      ta.value = entries.get(id)[key];
+      ta.addEventListener('input', function () {
+        entries.get(id)[key] = ta.value;
+        autosize(ta);
         touch(id);
       });
-      wrap.append(b);
-    });
-    return wrap;
-  }
-
-  function buildCard(id) {
-    var e = entries.get(id);
-    var card = h('article', { class: 'card', 'data-id': id });
-
-    var when = new Date(e.createdAt).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-    var del = h('button', { type: 'button', class: 'del', text: 'מחיקה' });
-    var delTimer = null;
-    del.addEventListener('click', function () {
-      if (del.dataset.armed !== '1') {
-        del.dataset.armed = '1';
-        del.textContent = 'לחץ שוב למחיקה';
-        delTimer = setTimeout(function () { del.dataset.armed = '0'; del.textContent = 'מחיקה'; }, 3500);
-        return;
-      }
-      clearTimeout(delTimer);
-      removeEntry(id);
-    });
-    card.append(h('div', { class: 'card-head' },
-      h('h2', null, 'אירוע ', h('span', { class: 'n', text: '1' })),
-      h('span', { class: 'when', text: when }), del));
-
-    card.append(field('אירוע', 'מה קרה?', 'event-' + id, textArea(id, 'event', 'event-' + id, 2, 'כתוב כאן מה קרה')));
-    card.append(field('מחשבה', 'מה עבר לי בראש?', 'thought-' + id, textArea(id, 'thought', 'thought-' + id, 2, 'כתוב כאן מה עבר לך בראש')));
-
-    /* emotion + intensity */
-    var picked = h('div', { class: 'picked' });
-    var bankChips = new Map();
-    function toggleEmotion(n) {
-      var arr = entries.get(id).emotions;
-      var i = arr.findIndex(function (x) { return x.n === n; });
-      if (i >= 0) arr.splice(i, 1); else arr.push({ n: n, v: 50 });
-      touch(id);
-      renderPicked();
+      return ta;
     }
-    function renderPicked() {
-      var cur = entries.get(id);
-      picked.replaceChildren();
-      if (!cur.emotions.length) {
-        picked.append(h('p', { class: 'hint', text: 'עוד לא נבחר רגש. לחץ על רגש מבנק הרגשות שמתחת.' }));
-      }
-      cur.emotions.forEach(function (em) {
-        var out = h('output', { text: em.v + '%' });
-        var sl = h('input', { type: 'range', min: 0, max: 100, step: 5, value: em.v, dir: 'ltr', 'aria-label': 'עוצמה של ' + em.n });
-        setFill(sl);
-        sl.addEventListener('input', function () {
-          em.v = Number(sl.value);
-          out.textContent = sl.value + '%';
-          setFill(sl);
+    function chipGroup(id, key, items, labelledBy) {
+      var wrap = h('div', { class: 'chips', role: 'group', 'aria-label': labelledBy });
+      items.forEach(function (it) {
+        var on = entries.get(id)[key].indexOf(it[0]) >= 0;
+        var b = h('button', { type: 'button', class: 'chip', 'aria-pressed': String(on) }, it[1]);
+        b.addEventListener('click', function () {
+          var arr = entries.get(id)[key];
+          var i = arr.indexOf(it[0]);
+          if (i < 0) arr.push(it[0]); else arr.splice(i, 1);
+          b.setAttribute('aria-pressed', String(i < 0));
           touch(id);
         });
-        var x = h('button', { type: 'button', class: 'x', 'aria-label': 'הסר ' + em.n, text: '×' });
-        x.addEventListener('click', function () { toggleEmotion(em.n); });
-        picked.append(h('div', { class: 'pick' }, h('span', { class: 'pname', text: em.n }), out, x, sl));
+        wrap.append(b);
       });
-      bankChips.forEach(function (b, n) {
-        b.setAttribute('aria-pressed', String(cur.emotions.some(function (x) { return x.n === n; })));
+      return wrap;
+    }
+
+    function emotionField(id, f) {
+      var picked = h('div', { class: 'picked' });
+      var bankChips = new Map();
+      function toggleEmotion(n) {
+        var arr = entries.get(id)[f.key];
+        var i = arr.findIndex(function (x) { return x.n === n; });
+        if (i >= 0) arr.splice(i, 1); else arr.push({ n: n, v: 50 });
+        touch(id);
+        renderPicked();
+      }
+      function renderPicked() {
+        var cur = entries.get(id);
+        picked.replaceChildren();
+        if (!cur[f.key].length) {
+          picked.append(h('p', { class: 'hint', text: 'עוד לא נבחר רגש. לחץ על רגש מבנק הרגשות שמתחת.' }));
+        }
+        cur[f.key].forEach(function (em) {
+          var out = h('output', { text: em.v + '%' });
+          var sl = h('input', { type: 'range', min: 0, max: 100, step: 5, value: em.v, dir: 'ltr', 'aria-label': 'עוצמה של ' + em.n });
+          setFill(sl);
+          sl.addEventListener('input', function () {
+            em.v = Number(sl.value);
+            out.textContent = sl.value + '%';
+            setFill(sl);
+            touch(id);
+          });
+          var x = h('button', { type: 'button', class: 'x', 'aria-label': 'הסר ' + em.n, text: '×' });
+          x.addEventListener('click', function () { toggleEmotion(em.n); });
+          picked.append(h('div', { class: 'pick' }, h('span', { class: 'pname', text: em.n }), out, x, sl));
+        });
+        bankChips.forEach(function (b, n) {
+          b.setAttribute('aria-pressed', String(cur[f.key].some(function (x) { return x.n === n; })));
+        });
+      }
+      var bank = h('details', { class: 'bank', open: true }, h('summary', { text: 'בנק הרגשות · לחץ על מה שהרגשת' }));
+      f.bank.forEach(function (row) {
+        var r = h('div', { class: 'bank-row' });
+        row.forEach(function (n) {
+          var b = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', text: n });
+          b.addEventListener('click', function () { toggleEmotion(n); });
+          bankChips.set(n, b);
+          r.append(b);
+        });
+        bank.append(r);
       });
+      var own = h('input', { type: 'text', id: 'own-' + id, maxlength: 40, placeholder: 'כתוב רגש משלך' });
+      var ownBtn = h('button', { type: 'button', class: 'chip', text: 'הוספה' });
+      function addOwn() {
+        var n = own.value.trim();
+        if (!n) return;
+        var arr = entries.get(id)[f.key];
+        if (!arr.some(function (x) { return x.n === n; })) { arr.push({ n: n, v: 50 }); touch(id); renderPicked(); }
+        own.value = '';
+      }
+      ownBtn.addEventListener('click', addOwn);
+      own.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addOwn(); } });
+      bank.append(h('div', { class: 'own' }, h('label', { for: 'own-' + id, text: 'אחר:' }), own, ownBtn));
+      var el = field(f.title, f.q, 'own-' + id, [picked, bank]);
+      renderPicked();
+      return el;
     }
-    var bank = h('details', { class: 'bank', open: true }, h('summary', { text: 'בנק הרגשות · לחץ על מה שהרגשת' }));
-    BANK.forEach(function (row) {
-      var r = h('div', { class: 'bank-row' });
-      row.forEach(function (n) {
-        var b = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', text: n });
-        b.addEventListener('click', function () { toggleEmotion(n); });
-        bankChips.set(n, b);
-        r.append(b);
+
+    /* several choices, each with its short explanation (the thinking-error list of the worksheet) */
+    function multiField(id, f) {
+      var gid = f.key + '-' + id;
+      var list = h('div', { class: 'opts', role: 'group', id: gid, 'aria-label': f.title });
+      f.items.forEach(function (it) {
+        var on = entries.get(id)[f.key].indexOf(it[0]) >= 0;
+        var b = h('button', { type: 'button', class: 'opt', 'aria-pressed': String(on) },
+          h('span', { class: 'opt-n', 'aria-hidden': 'true', text: String(it[0]) }),
+          h('span', { class: 'opt-t' }, h('b', { text: it[1] }), h('small', { text: it[2] })));
+        b.addEventListener('click', function () {
+          var arr = entries.get(id)[f.key];
+          var i = arr.indexOf(it[0]);
+          if (i < 0) { arr.push(it[0]); arr.sort(function (a, c) { return a - c; }); } else arr.splice(i, 1);
+          b.setAttribute('aria-pressed', String(i < 0));
+          touch(id);
+        });
+        list.append(b);
       });
-      bank.append(r);
-    });
-    var own = h('input', { type: 'text', id: 'own-' + id, maxlength: 40, placeholder: 'כתוב רגש משלך' });
-    var ownBtn = h('button', { type: 'button', class: 'chip', text: 'הוספה' });
-    function addOwn() {
-      var n = own.value.trim();
-      if (!n) return;
-      var arr = entries.get(id).emotions;
-      if (!arr.some(function (x) { return x.n === n; })) { arr.push({ n: n, v: 50 }); touch(id); renderPicked(); }
-      own.value = '';
+      return field(f.title, f.q, gid, [h('p', { class: 'hint', text: f.hint }), list]);
     }
-    ownBtn.addEventListener('click', addOwn);
-    own.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addOwn(); } });
-    bank.append(h('div', { class: 'own' }, h('label', { for: 'own-' + id, text: 'אחר:' }), own, ownBtn));
-    card.append(field('רגש ועוצמה', 'איזה רגש/ות הרגשתי ובאיזו עוצמה (0 עד 100%)', 'own-' + id, [picked, bank]));
-    renderPicked();
 
-    /* behavior */
-    card.append(field('התנהגות', 'מה עשיתי? איך הגבתי? FFF', 'behavior-' + id, [
-      chipGroup(id, 'fff', FFF.map(function (f) { return [f[0], h('span', null, f[1], h('small', { text: f[2] }))]; }), 'FFF'),
-      textArea(id, 'behavior', 'behavior-' + id, 3, 'פרט כאן מה עשית ואיך הגבת, בנוסף לכפתורים שסימנת למעלה')
-    ]));
-
-    /* body */
-    card.append(field('סימפטומים גופניים', 'האם היו תחושות גופניות? איזה?', 'body-' + id, [
-      chipGroup(id, 'bodyTags', BODY.map(function (t) { return [t, t]; }), 'תחושות גופניות'),
-      textArea(id, 'body', 'body-' + id, 2, 'תאר כאן במילים שלך מה הרגשת בגוף')
-    ]));
-    return card;
-  }
-
-  function cardOf(id) { return cardsEl.querySelector('[data-id="' + id + '"]'); }
-  function updateNumbers() {
-    Array.prototype.forEach.call(cardsEl.children, function (c, i) { c.querySelector('.n').textContent = String(i + 1); });
-  }
-  function sizeAll(card) {
-    requestAnimationFrame(function () { card.querySelectorAll('textarea').forEach(autosize); });
-  }
-  function addCard(id) {
-    var e = entries.get(id);
-    var card = buildCard(id);
-    var before = null;
-    Array.prototype.some.call(cardsEl.children, function (c) {
-      var o = entries.get(c.dataset.id);
-      if (o && o.createdAt > e.createdAt) { before = c; return true; }
-      return false;
-    });
-    cardsEl.insertBefore(card, before);
-    updateNumbers();
-    sizeAll(card);
-    return card;
-  }
-  function removeCard(id) { var c = cardOf(id); if (c) c.remove(); updateNumbers(); }
-  function ensureOne() {
-    if (entries.size) return;
-    var e = newEntry();
-    entries.set(e.id, e);
-    drafts.add(e.id);
-    addCard(e.id);
-  }
-  function removeEntry(id) {
-    var wasDraft = drafts.has(id);
-    entries.delete(id);
-    unsynced.delete(id);
-    drafts.delete(id);
-    clearTimeout(timers.get(id));
-    removeCard(id);
-    lsSave();
-    ensureOne();
-    if (tableVisible) renderTable();
-    if (col && !wasDraft) {
-      col.doc(id).delete().catch(function () { errored = true; updateStatus(); });
+    /* one 0-100 slider that stays empty until it is first moved */
+    function sliderField(id, f) {
+      var sid = f.key + '-' + id;
+      var e = entries.get(id);
+      var out = h('output', { text: e[f.key] == null ? '—' : e[f.key] + '%' });
+      var sl = h('input', { type: 'range', id: sid, min: 0, max: 100, step: 5, value: e[f.key] == null ? 50 : e[f.key], dir: 'ltr', 'aria-label': f.name });
+      var x = h('button', { type: 'button', class: 'x', 'aria-label': 'ניקוי ' + f.name, text: '×' });
+      var hint = h('p', { class: 'hint', text: f.hint });
+      var row = h('div', { class: 'pick one' }, h('span', { class: 'pname', text: f.name }), out, x, sl);
+      function paint() {
+        var v = entries.get(id)[f.key];
+        var unset = v == null;
+        row.classList.toggle('unset', unset);
+        x.hidden = unset;
+        hint.hidden = !unset;
+        out.textContent = unset ? '—' : v + '%';
+        setFill(sl);
+      }
+      function set() {
+        entries.get(id)[f.key] = Number(sl.value);
+        paint();
+        touch(id);
+      }
+      sl.addEventListener('input', set);
+      sl.addEventListener('pointerdown', function () { if (entries.get(id)[f.key] == null) set(); });
+      sl.addEventListener('keydown', function () { if (entries.get(id)[f.key] == null) set(); });
+      x.addEventListener('click', function () {
+        entries.get(id)[f.key] = null;
+        sl.value = 50;
+        paint();
+        touch(id);
+      });
+      paint();
+      return field(f.title, f.q, sid, h('div', { class: 'picked' }, hint, row));
     }
-    updateStatus();
-  }
 
-  $('add').addEventListener('click', function () {
-    var existing = null;
-    drafts.forEach(function (id) { existing = id; });
-    var id;
-    if (existing) id = existing;
-    else {
+    function buildCard(id) {
+      var e = entries.get(id);
+      var card = h('article', { class: 'card', 'data-id': id });
+
+      var del = h('button', { type: 'button', class: 'del', text: 'מחיקה' });
+      var delTimer = null;
+      del.addEventListener('click', function () {
+        if (del.dataset.armed !== '1') {
+          del.dataset.armed = '1';
+          del.textContent = 'לחץ שוב למחיקה';
+          delTimer = setTimeout(function () { del.dataset.armed = '0'; del.textContent = 'מחיקה'; }, 3500);
+          return;
+        }
+        clearTimeout(delTimer);
+        removeEntry(id);
+      });
+      card.append(h('div', { class: 'card-head' },
+        h('h2', null, 'אירוע ', h('span', { class: 'n', text: '1' })),
+        h('span', { class: 'when', text: whenShort(e.createdAt) }), del));
+
+      FIELDS.forEach(function (f) {
+        var tid = f.key + '-' + id;
+        if (f.type === 'text') card.append(field(f.title, f.q, tid, textArea(id, f.key, tid, f.rows, f.ph)));
+        else if (f.type === 'emotions') card.append(emotionField(id, f));
+        else if (f.type === 'chipsText') card.append(field(f.title, f.q, tid, [chipGroup(id, f.tagsKey, f.tags(), f.tagsLabel), textArea(id, f.key, tid, f.rows, f.ph)]));
+        else if (f.type === 'multi') card.append(multiField(id, f));
+        else if (f.type === 'slider') card.append(sliderField(id, f));
+      });
+      return card;
+    }
+
+    function cardOf(id) { return cardsEl.querySelector('[data-id="' + id + '"]'); }
+    function updateNumbers() {
+      Array.prototype.forEach.call(cardsEl.children, function (c, i) { c.querySelector('.n').textContent = String(i + 1); });
+    }
+    function sizeAll(card) {
+      requestAnimationFrame(function () { card.querySelectorAll('textarea').forEach(autosize); });
+    }
+    function addCard(id) {
+      var e = entries.get(id);
+      var card = buildCard(id);
+      var before = null;
+      Array.prototype.some.call(cardsEl.children, function (c) {
+        var o = entries.get(c.dataset.id);
+        if (o && o.createdAt > e.createdAt) { before = c; return true; }
+        return false;
+      });
+      cardsEl.insertBefore(card, before);
+      updateNumbers();
+      sizeAll(card);
+      return card;
+    }
+    function removeCard(id) { var c = cardOf(id); if (c) c.remove(); updateNumbers(); }
+    function ensureOne() {
+      if (entries.size) return;
       var e = newEntry();
       entries.set(e.id, e);
       drafts.add(e.id);
-      id = e.id;
-      addCard(id);
+      addCard(e.id);
     }
-    var card = cardOf(id);
-    var ta = card.querySelector('textarea');
-    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (ta) ta.focus({ preventScroll: true });
-  });
-
-  /* ---------- remote data ---------- */
-  function applyRemote(id, r) {
-    var l = entries.get(id);
-    if (!l) {
-      entries.set(id, norm(id, r));
-      addCard(id);
-      lsSave();
-      return;
-    }
-    var ru = typeof r.updatedAt === 'number' ? r.updatedAt : 0;
-    if (ru > l.updatedAt) {
-      var old = cardOf(id);
-      if (old && old.contains(document.activeElement)) return;
-      entries.set(id, norm(id, r));
+    function removeEntry(id) {
+      var wasDraft = drafts.has(id);
+      entries.delete(id);
       unsynced.delete(id);
       drafts.delete(id);
-      if (old) { var nc = buildCard(id); old.replaceWith(nc); sizeAll(nc); }
-      updateNumbers();
+      clearTimeout(timers.get(id));
+      removeCard(id);
       lsSave();
-    }
-  }
-  function subscribe() {
-    col.orderBy('createdAt').onSnapshot(function (snap) {
-      snap.docs.forEach(function (d) { var r = d.data(); if (r) applyRemote(d.id, r); });
-      snap.docChanges().forEach(function (c) {
-        if (c.type !== 'removed') return;
-        var id = c.doc.id;
-        if (entries.has(id) && !unsynced.has(id) && !drafts.has(id)) { entries.delete(id); removeCard(id); }
-      });
-      if (firstSnap && !snap.metadata.fromCache) {
-        firstSnap = false;
-        var seen = new Set(snap.docs.map(function (d) { return d.id; }));
-        Array.from(entries.keys()).forEach(function (id) {
-          if (seen.has(id) || drafts.has(id)) return;
-          if (unsynced.has(id)) schedule(id, 0);
-          else { entries.delete(id); removeCard(id); }
-        });
-        flushAll();
-      }
       ensureOne();
-      lsSave();
-      updateNumbers();
-      updateStatus();
       if (tableVisible) renderTable();
-    }, function () {
-      col = null;
+      if (col && !wasDraft) {
+        col.doc(id).delete().catch(function () { errored = true; updateStatus(); });
+      }
       updateStatus();
+    }
+
+    addBtn.addEventListener('click', function () {
+      var existing = null;
+      drafts.forEach(function (id) { existing = id; });
+      var id;
+      if (existing) id = existing;
+      else {
+        var e = newEntry();
+        entries.set(e.id, e);
+        drafts.add(e.id);
+        id = e.id;
+        addCard(id);
+      }
+      var card = cardOf(id);
+      var ta = card.querySelector('textarea');
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (ta) ta.focus({ preventScroll: true });
     });
+
+    /* ---------- stored data ---------- */
+    function applyRemote(id, r) {
+      var l = entries.get(id);
+      if (!l) {
+        entries.set(id, norm(id, r));
+        addCard(id);
+        lsSave();
+        return;
+      }
+      var ru = typeof r.updatedAt === 'number' ? r.updatedAt : 0;
+      if (ru > l.updatedAt) {
+        var old = cardOf(id);
+        if (old && old.contains(document.activeElement)) return;
+        entries.set(id, norm(id, r));
+        unsynced.delete(id);
+        drafts.delete(id);
+        if (old) { var nc = buildCard(id); old.replaceWith(nc); sizeAll(nc); }
+        updateNumbers();
+        lsSave();
+      }
+    }
+    function subscribe() {
+      col.orderBy('createdAt').onSnapshot(function (snap) {
+        snap.docs.forEach(function (d) { var r = d.data(); if (r) applyRemote(d.id, r); });
+        snap.docChanges().forEach(function (c) {
+          if (c.type !== 'removed') return;
+          var id = c.doc.id;
+          if (entries.has(id) && !unsynced.has(id) && !drafts.has(id)) { entries.delete(id); removeCard(id); }
+        });
+        if (firstSnap && !snap.metadata.fromCache) {
+          firstSnap = false;
+          var seen = new Set(snap.docs.map(function (d) { return d.id; }));
+          Array.from(entries.keys()).forEach(function (id) {
+            if (seen.has(id) || drafts.has(id)) return;
+            if (unsynced.has(id)) schedule(id, 0);
+            else { entries.delete(id); removeCard(id); }
+          });
+          flushAll();
+        }
+        ensureOne();
+        lsSave();
+        updateNumbers();
+        updateStatus();
+        if (tableVisible) renderTable();
+        onChange();
+      }, function () {
+        col = null;
+        updateStatus();
+      });
+    }
+
+    /* ---------- table view ---------- */
+    function tableRows() {
+      var list = Array.from(entries.values()).filter(function (e) { return hasContent(e); });
+      list.sort(function (a, b) { return a.createdAt - b.createdAt; });
+      return list.map(function (e, i) {
+        var cells = cfg.columns.map(function (c) { return c.cell(e); });
+        cells.when = e.createdAt;
+        cells.meta = 'אירוע ' + (i + 1) + ' · ' + whenShort(e.createdAt);
+        return cells;
+      });
+    }
+    function renderTable() {
+      var rows = tableRows();
+      tbody.replaceChildren();
+      if (!rows.length) {
+        tbody.append(h('tr', null, h('td', { colspan: HEAD.length, class: 'none', text: 'עוד אין אירועים בטבלה. מלא אירוע בלשונית "מילוי היומן" והוא יופיע כאן.' })));
+        return;
+      }
+      rows.forEach(function (r) {
+        var tds = [h('td', { class: 'meta', text: r.meta })];
+        r.forEach(function (c, i) {
+          tds.push(h('td', { class: c ? '' : 'empty', 'data-label': HEAD[i] }, h('div', { class: 'cell', text: c || '—' })));
+        });
+        tbody.append(h('tr', null, tds));
+      });
+    }
+    function tsv() {
+      var clean = function (s) { return String(s).replace(/\t/g, ' ').replace(/\r?\n/g, ' / '); };
+      return [HEAD].concat(tableRows()).map(function (r) { return r.map(clean).join('\t'); }).join('\n');
+    }
+    function say(t) { msgEl.textContent = t; }
+
+    copyBtn.addEventListener('click', function () {
+      var text = tsv();
+      function manual() {
+        fallbackBox.hidden = false;
+        fallbackTa.value = text;
+        fallbackTa.focus();
+        fallbackTa.select();
+        say('ההעתקה האוטומטית לא זמינה כאן. הטקסט מסומן, אפשר להעתיק אותו ידנית.');
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { fallbackBox.hidden = true; say('הטבלה הועתקה. אפשר להדביק אותה ב-Sheets, ב-Word או בהודעה.'); }, manual);
+      } else manual();
+    });
+    pdfBtn.addEventListener('click', function () { openPdfPicker(api); });
+
+    /* ---------- tabs ---------- */
+    function showTab(name) {
+      tableVisible = name === 'table';
+      $('app').classList.toggle('wide', tableVisible);
+      tabFill.setAttribute('aria-selected', String(!tableVisible));
+      tabTable.setAttribute('aria-selected', String(tableVisible));
+      viewFill.style.display = tableVisible ? 'none' : 'flex';
+      viewTable.hidden = !tableVisible;
+      viewTable.style.display = tableVisible ? 'flex' : 'none';
+      if (tableVisible) renderTable();
+      else Array.prototype.forEach.call(cardsEl.children, sizeAll);
+    }
+    tabFill.addEventListener('click', function () { showTab('fill'); });
+    tabTable.addEventListener('click', function () { showTab('table'); });
+    statusEl.addEventListener('click', function () { if (errored) { errored = false; updateStatus(); flushAll(); } });
+    backBtn.addEventListener('click', function () { goShelf(); });
+
+    function onChange() { if (api.onchange) api.onchange(); }
+
+    /* ---------- start ---------- */
+    var cached = lsLoad();
+    if (cached && Array.isArray(cached.entries)) {
+      cached.entries.forEach(function (r) {
+        if (r && typeof r.id === 'string') { var e = norm(r.id, r); entries.set(e.id, e); }
+      });
+      (cached.unsynced || []).forEach(function (id) { if (entries.has(id)) unsynced.add(id); });
+      Array.from(entries.keys()).sort(function (a, b) { return entries.get(a).createdAt - entries.get(b).createdAt; }).forEach(addCard);
+    }
+    ensureOne();
+    showTab('fill');
+    updateStatus();
+
+    var api = {
+      cfg: cfg, root: root, titleEl: titleEl, flushAll: flushAll, say: say, rows: tableRows, onchange: null,
+      count: function () { var n = 0; entries.forEach(function (e) { if (hasContent(e)) n++; }); return n; },
+      show: function () {
+        root.style.display = 'contents';
+        document.title = cfg.title;
+        showTab(tableVisible ? 'table' : 'fill');
+      },
+      hide: function () { root.style.display = 'none'; },
+      enablePdf: function () { pdfBtn.hidden = false; },
+      pdfButton: function () { return pdfBtn; },
+      connect: function () {
+        return (window.MoodStore ? window.MoodStore.open(cfg.store, cfg.db) : Promise.resolve(null)).then(function (c) {
+          if (c) { col = c; subscribe(); }
+        }).catch(function () { col = null; }).then(function () { ready = true; updateStatus(); });
+      }
+    };
+    return api;
   }
 
-  /* ---------- table view ---------- */
-  function tableRows() {
-    var list = Array.from(entries.values()).filter(function (e) { return hasContent(e); });
-    list.sort(function (a, b) { return a.createdAt - b.createdAt; });
-    return list.map(function (e, i) {
-      var fffTxt = e.fff.map(function (k) { var f = FFF.find(function (x) { return x[0] === k; }); return f ? f[1] : k; }).join(' · ');
-      var cells = [
-        e.event.trim(),
-        e.thought.trim(),
-        e.emotions.map(function (x) { return x.n + ' · ' + x.v + '%'; }).join('\n'),
-        [fffTxt, e.behavior.trim()].filter(Boolean).join('\n'),
-        [e.bodyTags.join(' · '), e.body.trim()].filter(Boolean).join('\n')
-      ];
-      cells.when = e.createdAt;
-      cells.meta = 'אירוע ' + (i + 1) + ' · ' + new Date(e.createdAt).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-      return cells;
-    });
-  }
-  function renderTable() {
-    var rows = tableRows();
-    var tb = $('tbody');
-    tb.replaceChildren();
-    if (!rows.length) {
-      tb.append(h('tr', null, h('td', { colspan: 5, class: 'none', text: 'עוד אין אירועים בטבלה. מלא אירוע בלשונית "מילוי היומן" והוא יופיע כאן.' })));
-      return;
-    }
-    rows.forEach(function (r) {
-      var tds = [h('td', { class: 'meta', text: r.meta })];
-      r.forEach(function (c, i) {
-        tds.push(h('td', { class: c ? '' : 'empty', 'data-label': HEAD[i] }, h('div', { class: 'cell', text: c || '—' })));
-      });
-      tb.append(h('tr', null, tds));
-    });
-  }
-  function tsv() {
-    var clean = function (s) { return String(s).replace(/\t/g, ' ').replace(/\r?\n/g, ' / '); };
-    return [HEAD].concat(tableRows()).map(function (r) { return r.map(clean).join('\t'); }).join('\n');
-  }
   /* PDF-BEGIN */
   /* The PDF is drawn on canvas pages so the browser itself lays out the Hebrew right to left with the page fonts and colours, then each page is embedded as an image in a landscape A4 PDF. */
-  var PDF_HEAD = ['תאריך ושעה'].concat(HEAD);
-  var PDF_SUB = ['מתי זה קרה?', 'מה קרה?', 'מה עבר לי בראש?', 'איזה רגש/ות הרגשתי ובאיזו עוצמה (0 עד 100%)', 'מה עשיתי? איך הגבתי? FFF', 'האם היו תחושות גופניות? איזה?'];
-  var PDF_COLS = [0.12, 0.17, 0.19, 0.16, 0.18, 0.18];
-  var NC = PDF_COLS.length;
   var PAL = { ink: '#212536', muted: '#586078', line: '#c3c8dc', accent: '#a3317f', teal: '#cfe8f0', tealInk: '#134e66', zebra: '#f4f5fb', lilac: '#8b5fb0' };
 
   function loadFonts() {
@@ -705,7 +1001,11 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     ]).catch(function () {});
   }
 
-  function makePdf(rows) {
+  function makePdf(rows, cfg) {
+    var PDF_HEAD = ['תאריך ושעה'].concat(cfg.columns.map(function (c) { return c.head; }));
+    var PDF_SUB = ['מתי זה קרה?'].concat(cfg.columns.map(function (c) { return c.pdf; }));
+    var PDF_COLS = cfg.pdfCols;
+    var NC = PDF_COLS.length;
     return loadFonts().then(function () {
       var PW = 2339, PH = 1654, M = 90, TW = PW - 2 * M, BOTTOM = PH - M - 50;
       var FB = '"Varela Round", system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
@@ -768,7 +1068,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         for (var j = 0; j < NC; j++) {
           ctx.fillStyle = PAL.tealInk;
           ctx.font = '32px ' + FB;
-          ctx.fillText(PDF_HEAD[j], colR[j] - PADX, y + 24 + 32);
+          wrap(PDF_HEAD[j], colW[j] - 2 * PADX, '32px ' + FB).slice(0, 1).forEach(function (ln) { ctx.fillText(ln, colR[j] - PADX, y + 24 + 32); });
           ctx.font = '22px ' + FB;
           subLines[j].forEach(function (ln, k) { ctx.fillText(ln, colR[j] - PADX, y + 24 + 40 + 24 + k * 30 - 4); });
         }
@@ -778,7 +1078,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       /* title */
       ctx.fillStyle = PAL.accent;
       ctx.font = '700 120px ' + FD;
-      var title = 'יומן מצב רוח 1';
+      var title = cfg.title;
       ctx.fillText(title, PW - M, y + 110);
       var tw = ctx.measureText(title).width;
       ctx.fillRect(PW - M - tw, y + 128, tw, 5);
@@ -868,76 +1168,139 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     return new Blob(chunks, { type: 'application/pdf' });
   }
   /* PDF-END */
-  function say(t) { $('msg').textContent = t; }
-  $('copy').addEventListener('click', function () {
-    var text = tsv();
-    var fb = $('fallbackBox');
-    function manual() {
-      fb.hidden = false;
-      var ta = $('fallback');
-      ta.value = text;
-      ta.focus();
-      ta.select();
-      say('ההעתקה האוטומטית לא זמינה כאן. הטקסט מסומן, אפשר להעתיק אותו ידנית.');
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { fb.hidden = true; say('הטבלה הועתקה. אפשר להדביק אותה ב-Sheets, ב-Word או בהודעה.'); }, manual);
-    } else manual();
-  });
-  $('pdf').addEventListener('click', function () {
+
+  /* ---------- all journals ---------- */
+  var journals = JOURNALS.map(Journal);
+  var byId = {};
+  journals.forEach(function (j) { byId[j.cfg.id] = j; $('journals').append(j.root); });
+
+  /* PDF: the person picks which journal to save; each journal becomes its own file */
+  var pickFrom = null;
+  function savePdf(j, from) {
+    var rows = j.rows();
+    if (!rows.length) { from.say('ב' + j.cfg.title + ' עוד אין אירועים לשמירה. מלא אירוע ואז נסה שוב.'); return; }
+    var btns = journals.map(function (x) { return x.pdfButton(); });
+    btns.forEach(function (b) { b.disabled = true; });
+    from.say('מכין את ה-PDF של ' + j.cfg.title + '…');
+    makePdf(rows, j.cfg).then(function (blob) {
+      return dl.save({ filename: j.cfg.pdfName, data: blob });
+    }).then(function () { from.say('הקובץ של ' + j.cfg.title + ' נשמר.'); }, function (err) {
+      from.say(err && err.code === 'declined' ? 'השמירה בוטלה.' : 'לא הצלחתי לשמור כאן את ה-PDF. נסה שוב, ואם זה חוזר, כתוב לי ואתקן.');
+    }).then(function () { btns.forEach(function (b) { b.disabled = false; }); });
+  }
+  function openPdfPicker(from) {
     if (!dl) return;
-    var rows = tableRows();
-    if (!rows.length) { say('עוד אין אירועים לשמירה. מלא אירוע ואז נסה שוב.'); return; }
-    var btn = $('pdf');
-    btn.disabled = true;
-    say('מכין את ה-PDF…');
-    makePdf(rows).then(function (blob) {
-      return dl.save({ filename: 'mood-journal-1.pdf', data: blob });
-    }).then(function () { say('הקובץ נשמר.'); }, function (err) {
-      say(err && err.code === 'declined' ? 'השמירה בוטלה.' : 'לא הצלחתי לשמור כאן את ה-PDF. נסה שוב, ואם זה חוזר, כתוב לי ואתקן.');
-    }).then(function () { btn.disabled = false; });
+    pickFrom = from;
+    var dlg = $('pdfPick');
+    var list = $('pdfPick-list');
+    list.replaceChildren();
+    journals.forEach(function (j) {
+      var n = j.count();
+      var b = h('button', { type: 'button', class: 'dlg-opt', 'aria-current': j === from ? 'true' : null },
+        h('b', { text: j.cfg.title }), h('small', { text: countText(n) }));
+      b.addEventListener('click', function () { dlg.close(); savePdf(j, pickFrom); });
+      list.append(b);
+    });
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    var cur = list.querySelector('[aria-current="true"]');
+    if (cur) cur.focus();
+  }
+  $('pdfPick-cancel').addEventListener('click', function () { $('pdfPick').close(); });
+  $('pdfPick').addEventListener('click', function (ev) { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });
+
+  /* ---------- shelf and moving between journals ---------- */
+  var LAST_KEY = 'mood-journal-last';
+  var shelfCards = {};
+  var current = null;
+  journals.forEach(function (j) {
+    var title = h('span', { class: 'jcard-title', text: j.cfg.title });
+    var count = h('span', { class: 'jcard-count' });
+    var b = h('button', { type: 'button', class: 'jcard' },
+      h('span', { class: 'jcard-text' }, title, h('span', { class: 'jcard-sub', text: j.cfg.sub }), count),
+      h('span', { class: 'jcard-go', 'aria-hidden': 'true', text: '‹' }));
+    b.addEventListener('click', function () { openJournal(j.cfg.id, true); });
+    shelfCards[j.cfg.id] = { btn: b, title: title, count: count };
+    $('shelf-list').append(b);
+    j.onchange = function () { if (current === null) refreshShelf(); };
+  });
+  function refreshShelf() {
+    journals.forEach(function (j) { shelfCards[j.cfg.id].count.textContent = countText(j.count()); });
+  }
+  function reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function names(j, on) {
+    var c = shelfCards[j.cfg.id];
+    c.btn.style.viewTransitionName = on === 'card' ? 'jcard' : '';
+    c.title.style.viewTransitionName = on === 'card' ? 'jtitle' : '';
+    $('app').style.viewTransitionName = on === 'page' ? 'jcard' : '';
+    j.titleEl.style.viewTransitionName = on === 'page' ? 'jtitle' : '';
+  }
+  function render(id) {
+    current = id;
+    journals.forEach(function (j) { if (j.cfg.id !== id) j.hide(); });
+    if (id) {
+      $('shelf').style.display = 'none';
+      byId[id].show();
+      try { localStorage.setItem(LAST_KEY, id); } catch (x) { /* ignore */ }
+    } else {
+      $('app').classList.remove('wide');
+      $('shelf').style.display = 'flex';
+      document.title = 'היומנים שלי';
+      refreshShelf();
+    }
+    window.scrollTo(0, 0);
+  }
+  /* The card grows into the journal (and shrinks back) with the browser's own view transitions; without them the page fades in. */
+  function move(id, j, dir) {
+    if (reduced()) { render(id); return; }
+    if (!document.startViewTransition) {
+      render(id);
+      var app = $('app');
+      app.classList.remove('enter');
+      void app.offsetWidth;
+      app.classList.add('enter');
+      return;
+    }
+    names(j, dir === 'in' ? 'card' : 'page');
+    var t = document.startViewTransition(function () { names(j, dir === 'in' ? 'page' : 'card'); render(id); });
+    t.finished.then(function () { names(j, null); }, function () { names(j, null); });
+  }
+  function openJournal(id, push) {
+    if (current === id) return;
+    if (push) history.pushState({ v: id }, '');
+    move(id, byId[id], 'in');
+  }
+  function goShelf() {
+    if (current === null) return;
+    /* the shelf is always one history step behind an open journal, so going back keeps the phone's back gesture in step */
+    if (history.state && history.state.v === current) { history.back(); return; }
+    var j = byId[current];
+    history.replaceState({ v: null }, '');
+    move(null, j, 'out');
+  }
+  window.addEventListener('popstate', function (ev) {
+    var v = ev.state && ev.state.v ? ev.state.v : null;
+    if (v === current) return;
+    if (v && byId[v]) move(v, byId[v], 'in');
+    else if (current) move(null, byId[current], 'out');
   });
 
-  /* ---------- tabs ---------- */
-  function showTab(name) {
-    tableVisible = name === 'table';
-    $('app').classList.toggle('wide', tableVisible);
-    $('tab-fill').setAttribute('aria-selected', String(!tableVisible));
-    $('tab-table').setAttribute('aria-selected', String(tableVisible));
-    $('view-fill').style.display = tableVisible ? 'none' : 'flex';
-    $('view-table').hidden = !tableVisible;
-    $('view-table').style.display = tableVisible ? 'flex' : 'none';
-    if (tableVisible) renderTable();
-    else Array.prototype.forEach.call(cardsEl.children, sizeAll);
-  }
-  $('tab-fill').addEventListener('click', function () { showTab('fill'); });
-  $('tab-table').addEventListener('click', function () { showTab('table'); });
-  $('status').addEventListener('click', function () { if (errored) { errored = false; updateStatus(); flushAll(); } });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') journals.forEach(function (j) { j.flushAll(); }); });
+  window.addEventListener('pagehide', function () { journals.forEach(function (j) { j.flushAll(); }); });
 
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushAll(); });
-  window.addEventListener('pagehide', flushAll);
+  /* opens straight into the journal used last time, with the shelf one step back */
+  var last = null;
+  try { last = localStorage.getItem(LAST_KEY); } catch (x) { /* ignore */ }
+  if (!byId[last]) last = journals[0].cfg.id;
+  history.replaceState({ v: null }, '');
+  history.pushState({ v: last }, '');
+  render(last);
 
-  /* ---------- start ---------- */
-  var cached = lsLoad();
-  if (cached && Array.isArray(cached.entries)) {
-    cached.entries.forEach(function (r) {
-      if (r && typeof r.id === 'string') { var e = norm(r.id, r); entries.set(e.id, e); }
+  setTimeout(function () {
+    Promise.all([window.MoodSaveFile || null].concat(journals.map(function (j) { return j.connect(); }))).then(function (res) {
+      dl = res[0];
+      if (dl) journals.forEach(function (j) { j.enablePdf(); });
     });
-    (cached.unsynced || []).forEach(function (id) { if (entries.has(id)) unsynced.add(id); });
-    Array.from(entries.keys()).sort(function (a, b) { return entries.get(a).createdAt - entries.get(b).createdAt; }).forEach(addCard);
-  }
-  ensureOne();
-  showTab('fill');
-  updateStatus();
-
-  function connect() {
-    return Promise.all([window.MoodStore ? window.MoodStore.open('entries') : null, window.MoodSaveFile || null]).then(function (res) {
-      dl = res[1];
-      if (dl) $('pdf').hidden = false;
-      if (res[0]) { col = res[0]; subscribe(); }
-    }).catch(function () { col = null; }).then(function () { ready = true; updateStatus(); });
-  }
-  setTimeout(connect, 0);
+  }, 0);
 })();
 </script>
 <script>

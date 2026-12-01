@@ -1,10 +1,12 @@
 /* Local storage for the journal on top of IndexedDB. It offers the same small interface the page used inside Claude
    (collection.doc(id).set / .delete, collection.orderBy(field).onSnapshot), so a cloud backend can replace it later
-   without touching the page. Other open tabs of the app are told about changes through a BroadcastChannel. */
+   without touching the page. Other open tabs of the app are told about changes through a BroadcastChannel.
+   Each journal has its own database (journal 1: 'mood-journal-1', journal 2: 'mood-journal-2'), so adding a journal never upgrades
+   or touches the database of an existing one. */
 (function () {
   'use strict';
 
-  var DB_NAME = 'mood-journal-1';
+  var DEFAULT_DB = 'mood-journal-1';
   var DB_VERSION = 1;
 
   function req(r) {
@@ -14,10 +16,10 @@
     });
   }
 
-  function openDb() {
+  function openDb(dbName) {
     return new Promise(function (resolve, reject) {
       if (!window.indexedDB) { reject(new Error('no-indexeddb')); return; }
-      var r = indexedDB.open(DB_NAME, DB_VERSION);
+      var r = indexedDB.open(dbName, DB_VERSION);
       r.onupgradeneeded = function () {
         var db = r.result;
         ['entries'].forEach(function (name) { if (!db.objectStoreNames.contains(name)) db.createObjectStore(name); });
@@ -32,10 +34,10 @@
     return { id: id, data: function () { return data; } };
   }
 
-  function collection(db, name) {
+  function collection(db, dbName, name) {
     var listeners = new Set();
     var channel = null;
-    try { channel = new BroadcastChannel(DB_NAME + ':' + name); } catch (x) { channel = null; }
+    try { channel = new BroadcastChannel(dbName + ':' + name); } catch (x) { channel = null; }
 
     function readAll() {
       var tx = db.transaction(name, 'readonly');
@@ -116,8 +118,9 @@
 
   window.MoodStore = {
     /* Resolves to the collection, or to null when this browser has no usable IndexedDB (then the page keeps its localStorage backup only). */
-    open: function (name) {
-      return openDb().then(function (db) { keepData(); return collection(db, name); }, function () { return null; });
+    open: function (name, dbName) {
+      dbName = dbName || DEFAULT_DB;
+      return openDb(dbName).then(function (db) { keepData(); return collection(db, dbName, name); }, function () { return null; });
     }
   };
 })();
