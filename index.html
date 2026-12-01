@@ -437,21 +437,28 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         { type: 'text', key: 'mustStatement', title: '2. משפט ה״חייב / מוכרח / צריך״', q: 'המשפט שעלה באותו רגע', rows: 2, ph: 'כתוב כאן את המשפט שעלה' },
         { type: 'choiceText', key: 'goalOrRuleDetails', choiceKey: 'classification', options: ['יעד', 'חוק'], choiceLabel: 'יעד או חוק',
           title: '3. יעד או חוק? ומה היעד/המטרה?', q: 'יעד שבחרת לקדם או חוק נוקשה', rows: 2, ph: 'בחר למעלה יעד או חוק, וכתוב כאן מה היעד או המטרה' },
-        { type: 'text', key: 'dominantEmotion', title: '4. הרגש הדומיננטי', q: 'לחץ, כעס, תסכול, עייפות, אשמה וכו׳', rows: 2, ph: 'כתוב כאן מה הרגשת' },
+        { type: 'emotions', key: 'emotions', legacyKey: 'dominantEmotion', title: '4. הרגש הדומיננטי', q: 'לחץ, כעס, תסכול, עייפות, אשמה וכו׳', bank: BANK_2 },
         { type: 'text', key: 'reframe', title: '5. ניסוח מחדש כיעד/בחירה', q: '״היעד שלי הוא...״ / ״חשוב לי כי...״', rows: 3, ph: 'כתוב כאן את הניסוח החדש' },
-        { type: 'text', key: 'feelingChanged', title: '5ב. האם משהו משתנה בהרגשה או בתגובה?', q: '', rows: 2, ph: 'כתוב כאן מה השתנה, אם בכלל' }
+        { type: 'text', key: 'feelingChanged', title: '6. האם ההרגשה שלי השתפרה לאחר הניסוח החדש?', q: '', rows: 2, ph: 'כתוב כאן אם ההרגשה השתפרה, ואיך' },
+        { type: 'sliderText', key: 'beliefNote', sliderKey: 'belief', title: '7. כמה אני מאמין לניסוח החדש?', q: 'אפשר לסמן באחוזים, לכתוב במילים, או גם וגם', rows: 2,
+          ph: 'כתוב כאן במילים כמה אתה מאמין לניסוח החדש', name: 'אמונה בניסוח החדש', hint: 'עוד לא סימנת אחוזים. הזז את הסליידר, או כתוב במילים למטה.' }
       ],
       columns: [
-        { head: '1. מה קרה באירוע?', small: 'משפט או שניים על הסיטואציה', w: 17, pdf: 'משפט או שניים על הסיטואציה', cell: function (e) { return e.situation.trim(); } },
-        { head: '2. משפט ה״חייב / מוכרח / צריך״', small: 'המשפט שעלה באותו רגע', w: 17, pdf: 'המשפט שעלה באותו רגע', cell: function (e) { return e.mustStatement.trim(); } },
-        { head: '3. יעד או חוק? ומה היעד/המטרה?', small: 'יעד שבחרת לקדם או חוק נוקשה', w: 18, pdf: 'יעד שבחרת לקדם או חוק נוקשה', cell: function (e) {
+        { head: '1. מה קרה באירוע?', small: 'משפט או שניים על הסיטואציה', w: 15, pdf: 'משפט או שניים על הסיטואציה', cell: function (e) { return e.situation.trim(); } },
+        { head: '2. משפט ה״חייב / מוכרח / צריך״', small: 'המשפט שעלה באותו רגע', w: 14, pdf: 'המשפט שעלה באותו רגע', cell: function (e) { return e.mustStatement.trim(); } },
+        { head: '3. יעד או חוק? ומה היעד/המטרה?', small: 'יעד שבחרת לקדם או חוק נוקשה', w: 16, pdf: 'יעד שבחרת לקדם או חוק נוקשה', cell: function (e) {
           return [e.classification, e.goalOrRuleDetails.trim()].filter(Boolean).join(' — ');
         } },
-        { head: '4. הרגש הדומיננטי', small: 'לחץ, כעס, תסכול, עייפות, אשמה וכו׳', w: 14, pdf: 'לחץ, כעס, תסכול, עייפות, אשמה וכו׳', cell: function (e) { return e.dominantEmotion.trim(); } },
-        { head: '5. ניסוח מחדש כיעד/בחירה', small: '״היעד שלי הוא...״ / ״חשוב לי כי...״', w: 18, pdf: '״היעד שלי הוא...״ / ״חשוב לי כי...״', cell: function (e) { return e.reframe.trim(); } },
-        { head: '5ב. האם משהו משתנה בהרגשה או בתגובה?', small: '', w: 16, pdf: '', cell: function (e) { return e.feelingChanged.trim(); } }
+        { head: '4. הרגש הדומיננטי', small: 'לחץ, כעס, תסכול, עייפות, אשמה וכו׳', w: 14, pdf: 'לחץ, כעס, תסכול, עייפות, אשמה וכו׳', cell: function (e) {
+          return [emotionsText(e), e.dominantEmotion.trim()].filter(Boolean).join('\n');
+        } },
+        { head: '5. ניסוח מחדש כיעד/בחירה', small: '״היעד שלי הוא...״ / ״חשוב לי כי...״', w: 15, pdf: '״היעד שלי הוא...״ / ״חשוב לי כי...״', cell: function (e) { return e.reframe.trim(); } },
+        { head: '6. האם ההרגשה שלי השתפרה לאחר הניסוח החדש?', small: '', w: 13, pdf: '', cell: function (e) { return e.feelingChanged.trim(); } },
+        { head: '7. כמה אני מאמין לניסוח החדש?', small: 'באחוזים או במילים', w: 13, pdf: 'באחוזים או במילים', cell: function (e) {
+          return [e.belief == null ? '' : e.belief + '%', e.beliefNote.trim()].filter(Boolean).join('\n');
+        } }
       ],
-      pdfCols: [0.10, 0.15, 0.15, 0.16, 0.12, 0.17, 0.15]
+      pdfCols: [0.12, 0.13, 0.12, 0.14, 0.12, 0.14, 0.12, 0.11]
     }
   ];
 
@@ -585,7 +592,8 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       var e = { id: 'e' + now.toString(36) + Math.random().toString(36).slice(2, 6), createdAt: now, updatedAt: now };
       FIELDS.forEach(function (f) {
         if (f.type === 'text') e[f.key] = '';
-        else if (f.type === 'emotions' || f.type === 'multi') e[f.key] = [];
+        else if (f.type === 'emotions' || f.type === 'multi') { e[f.key] = []; if (f.legacyKey) e[f.legacyKey] = ''; }
+        else if (f.type === 'sliderText') { e[f.key] = ''; e[f.sliderKey] = null; }
         else if (f.type === 'chipsText') { e[f.key] = ''; e[f.tagsKey] = []; }
         else if (f.type === 'choiceText') { e[f.key] = ''; e[f.choiceKey] = ''; }
         else if (f.type === 'slider') e[f.key] = null;
@@ -599,7 +607,15 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       FIELDS.forEach(function (f) {
         var v = r[f.key];
         if (f.type === 'text') { if (typeof v === 'string') b[f.key] = v; }
-        else if (f.type === 'emotions') { if (Array.isArray(v)) b[f.key] = v.filter(function (x) { return x && typeof x.n === 'string'; }).map(function (x) { return { n: x.n, v: Number(x.v) || 0 }; }); }
+        else if (f.type === 'emotions') {
+          if (Array.isArray(v)) b[f.key] = v.filter(function (x) { return x && typeof x.n === 'string'; }).map(function (x) { return { n: x.n, v: Number(x.v) || 0 }; });
+          if (f.legacyKey && typeof r[f.legacyKey] === 'string') b[f.legacyKey] = r[f.legacyKey];
+        }
+        else if (f.type === 'sliderText') {
+          if (typeof v === 'string') b[f.key] = v;
+          var sv = r[f.sliderKey];
+          if (typeof sv === 'number' && isFinite(sv)) b[f.sliderKey] = Math.max(0, Math.min(100, sv));
+        }
         else if (f.type === 'multi') { if (Array.isArray(v)) b[f.key] = v.filter(function (x) { return typeof x === 'number'; }); }
         else if (f.type === 'chipsText') {
           if (typeof v === 'string') b[f.key] = v;
@@ -617,7 +633,9 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       return FIELDS.some(function (f) {
         var v = e[f.key];
         if (f.type === 'text') return !!v.trim();
-        if (f.type === 'emotions' || f.type === 'multi') return v.length > 0;
+        if (f.type === 'emotions') return v.length > 0 || !!(f.legacyKey && e[f.legacyKey].trim());
+        if (f.type === 'multi') return v.length > 0;
+        if (f.type === 'sliderText') return !!v.trim() || e[f.sliderKey] != null;
         if (f.type === 'chipsText') return !!v.trim() || e[f.tagsKey].length > 0;
         if (f.type === 'choiceText') return !!v.trim() || !!e[f.choiceKey];
         if (f.type === 'slider') return v != null;
@@ -628,7 +646,8 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       var o = { createdAt: e.createdAt, updatedAt: e.updatedAt };
       FIELDS.forEach(function (f) {
         var v = e[f.key];
-        if (f.type === 'emotions') o[f.key] = v.map(function (x) { return { n: x.n, v: x.v }; });
+        if (f.type === 'emotions') { o[f.key] = v.map(function (x) { return { n: x.n, v: x.v }; }); if (f.legacyKey) o[f.legacyKey] = e[f.legacyKey]; }
+        else if (f.type === 'sliderText') { o[f.sliderKey] = e[f.sliderKey]; o[f.key] = v; }
         else if (f.type === 'multi') o[f.key] = v.slice();
         else if (f.type === 'chipsText') { o[f.key] = v; o[f.tagsKey] = e[f.tagsKey].slice(); }
         else if (f.type === 'choiceText') { o[f.choiceKey] = e[f.choiceKey]; o[f.key] = v; }
@@ -799,7 +818,12 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       ownBtn.addEventListener('click', addOwn);
       own.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addOwn(); } });
       bank.append(h('div', { class: 'own' }, h('label', { for: 'own-' + id, text: 'אחר:' }), own, ownBtn));
-      var el = field(f.title, f.q, 'own-' + id, [picked, bank]);
+      var kids = [picked, bank];
+      /* journal 3 used to take the emotion as free text; an entry that has such text keeps showing it */
+      if (f.legacyKey && entries.get(id)[f.legacyKey].trim()) {
+        kids.push(h('p', { class: 'hint', text: 'מה שכתבת כאן קודם במילים:' }), textArea(id, f.legacyKey, f.legacyKey + '-' + id, 2, ''));
+      }
+      var el = field(f.title, f.q, 'own-' + id, kids);
       renderPicked();
       return el;
     }
@@ -826,16 +850,16 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     }
 
     /* one 0-100 slider that stays empty until it is first moved */
-    function sliderField(id, f) {
-      var sid = f.key + '-' + id;
+    function sliderBody(id, f, key) {
+      var sid = key + '-' + id;
       var e = entries.get(id);
-      var out = h('output', { text: e[f.key] == null ? '—' : e[f.key] + '%' });
-      var sl = h('input', { type: 'range', id: sid, min: 0, max: 100, step: 5, value: e[f.key] == null ? 50 : e[f.key], dir: 'ltr', 'aria-label': f.name });
+      var out = h('output', { text: e[key] == null ? '—' : e[key] + '%' });
+      var sl = h('input', { type: 'range', id: sid, min: 0, max: 100, step: 5, value: e[key] == null ? 50 : e[key], dir: 'ltr', 'aria-label': f.name });
       var x = h('button', { type: 'button', class: 'x', 'aria-label': 'ניקוי ' + f.name, text: '×' });
       var hint = h('p', { class: 'hint', text: f.hint });
       var row = h('div', { class: 'pick one' }, h('span', { class: 'pname', text: f.name }), out, x, sl);
       function paint() {
-        var v = entries.get(id)[f.key];
+        var v = entries.get(id)[key];
         var unset = v == null;
         row.classList.toggle('unset', unset);
         x.hidden = unset;
@@ -844,21 +868,27 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         setFill(sl);
       }
       function set() {
-        entries.get(id)[f.key] = Number(sl.value);
+        entries.get(id)[key] = Number(sl.value);
         paint();
         touch(id);
       }
       sl.addEventListener('input', set);
-      sl.addEventListener('pointerdown', function () { if (entries.get(id)[f.key] == null) set(); });
-      sl.addEventListener('keydown', function () { if (entries.get(id)[f.key] == null) set(); });
+      sl.addEventListener('pointerdown', function () { if (entries.get(id)[key] == null) set(); });
+      sl.addEventListener('keydown', function () { if (entries.get(id)[key] == null) set(); });
       x.addEventListener('click', function () {
-        entries.get(id)[f.key] = null;
+        entries.get(id)[key] = null;
         sl.value = 50;
         paint();
         touch(id);
       });
       paint();
-      return field(f.title, f.q, sid, h('div', { class: 'picked' }, hint, row));
+      return h('div', { class: 'picked' }, hint, row);
+    }
+    function sliderField(id, f) { return field(f.title, f.q, f.key + '-' + id, sliderBody(id, f, f.key)); }
+    /* a 0-100 slider and a text box; either one, or both, can be filled */
+    function sliderTextField(id, f) {
+      var tid = f.key + '-' + id;
+      return field(f.title, f.q, tid, [sliderBody(id, f, f.sliderKey), textArea(id, f.key, tid, f.rows, f.ph)]);
     }
 
     function buildCard(id) {
@@ -889,6 +919,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         else if (f.type === 'choiceText') card.append(field(f.title, f.q, tid, [choiceGroup(id, f), textArea(id, f.key, tid, f.rows, f.ph)]));
         else if (f.type === 'multi') card.append(multiField(id, f));
         else if (f.type === 'slider') card.append(sliderField(id, f));
+        else if (f.type === 'sliderText') card.append(sliderTextField(id, f));
       });
       return card;
     }

@@ -51,11 +51,11 @@ Journal 2 ("יומן מצב רוח 2") follows the order the owner wrote on the 
 
 The shelf ("היומנים שלי") lists the journals. Tapping a card grows it into the journal (view transition, fade fallback, no motion when reduced motion is requested). The app always opens on the shelf (returning from the background keeps the current screen). Saving a PDF asks which journal to save, and each journal is saved as its own file; never combine journals in one PDF. Do not add the worksheet's college logo, college name or course name.
 
-Journal 3 ("מעקב שבועי: ״חייב / מוכרח / צריך״", added December 2026) keeps the six questions and hints of the owner's spec word for word. Entry:
+Journal 3 ("מעקב שבועי: ״חייב / מוכרח / צריך״", added December 2026) has seven questions, worded as the owner set them. Question 4 uses the emotion bank with intensity sliders, question 6 is "האם ההרגשה שלי השתפרה לאחר הניסוח החדש?", and question 7 ("כמה אני מאמין לניסוח החדש?") has a slider and a text box. Entry:
 
-`{ id, createdAt, updatedAt, situation, mustStatement, classification, goalOrRuleDetails, dominantEmotion, reframe, feelingChanged }`
+`{ id, createdAt, updatedAt, situation, mustStatement, classification, goalOrRuleDetails, emotions: [{ n, v }], dominantEmotion, reframe, feelingChanged, belief, beliefNote }`
 
-`classification` is "יעד", "חוק" or empty. Journal 3 has its own localStorage key `mood-journal-3` and its own IndexedDB database `mood-journal-3`.
+`classification` is "יעד", "חוק" or empty. `dominantEmotion` is the old free-text answer to question 4: it is kept and shown only on entries that have it. `belief` is `null` until its slider is first moved. Journal 3 has its own localStorage key `mood-journal-3` and its own IndexedDB database `mood-journal-3`.
 
 Never put personal entry text into the code, not even as an example or a default. The repository is public, and the owner fills in his own entries on the device.
 
