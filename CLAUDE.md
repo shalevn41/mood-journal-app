@@ -57,6 +57,12 @@ Journal 3 ("מעקב שבועי: ״חייב / מוכרח / צריך״", added De
 
 `classification` is "יעד", "חוק" or empty. `dominantEmotion` is the old free-text answer to question 4: it is kept and shown only on entries that have it. `belief` is `null` until its slider is first moved. Journal 3 has its own localStorage key `mood-journal-3` and its own IndexedDB database `mood-journal-3`.
 
+Journal 4 ("תיבת קרדיט", added December 2026) is the psychologist's third task: a running list of small daily moments of coping, doing, or a good moment, one short sentence each. One field: the sentence, with optional chips "התמודדות", "עשייה", "רגע טוב" (more than one allowed). Entry:
+
+`{ id, createdAt, updatedAt, credit, kinds: [] }`
+
+An entry is called "קרדיט" instead of "אירוע": a journal definition may carry `words` (one, many, single, emptyTable, emptyPdf), and journals without it keep the original "אירוע" wording. Journal 4 has its own localStorage key `mood-journal-4` and its own IndexedDB database `mood-journal-4`.
+
 Never put personal entry text into the code, not even as an example or a default. The repository is public, and the owner fills in his own entries on the device.
 
 Screen look switch (added December 2026): a small button in the top row of every screen cycles automatic (follows the phone, the default) → light → dark. It only sets `data-theme` on `<html>` (the colour tokens for both themes are the original ones), saves the choice in localStorage under `mood-journal-theme`, and a tiny script in `<head>` applies it before the page is drawn. The PDF is always light.

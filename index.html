@@ -369,6 +369,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     [9, 'האשמה עצמית/אחרים', 'האשמת עצמי או אחרים כשהאחריות אינה שלי/שלהם'],
     [10, 'טיעונים רגשיים', 'הסקת מסקנות על סמך רגשות במקום על סמך עובדות']
   ];
+  var CREDIT_KINDS = ['התמודדות', 'עשייה', 'רגע טוב'];
   function emotionsText(e) { return e.emotions.map(function (x) { return x.n + ' · ' + x.v + '%'; }).join('\n'); }
 
   var JOURNALS = [
@@ -459,6 +460,23 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         } }
       ],
       pdfCols: [0.12, 0.13, 0.12, 0.14, 0.12, 0.14, 0.12, 0.11]
+    },
+    {
+      id: 'j4', title: 'תיבת קרדיט', sub: 'רגעים קטנים מהיומיום: התמודדות, עשייה או רגע טוב שלי. משפט קצר על כל אחד.',
+      lsKey: 'mood-journal-4', db: 'mood-journal-4', store: 'entries', pdfName: 'credit-box.pdf',
+      words: { one: 'קרדיט', many: 'קרדיטים', single: 'קרדיט אחד',
+        emptyTable: 'עוד אין קרדיטים בטבלה. כתוב קרדיט בלשונית "מילוי היומן" והוא יופיע כאן.',
+        emptyPdf: 'עוד אין קרדיטים לשמירה. כתוב קרדיט ואז נסה שוב.' },
+      fields: [
+        { type: 'chipsText', key: 'credit', tagsKey: 'kinds', title: 'הקרדיט שלי', q: 'מה עשיתי, במה התמודדתי, או מה היה רגע טוב שלי? משפט קצר מספיק', rows: 2,
+          ph: 'כתוב כאן משפט קצר. לדוגמה: ״ביקשתי עזרה כשלא ידעתי משהו״', tagsLabel: 'סוג הקרדיט',
+          tags: function () { return CREDIT_KINDS.map(function (k) { return [k, k]; }); } }
+      ],
+      columns: [
+        { head: 'הקרדיט שלי', small: 'משפט קצר', w: 70, pdf: 'מה עשיתי, במה התמודדתי, או רגע טוב שלי', cell: function (e) { return e.credit.trim(); } },
+        { head: 'סוג', small: 'התמודדות / עשייה / רגע טוב', w: 30, pdf: 'התמודדות / עשייה / רגע טוב', cell: function (e) { return e.kinds.join(' · '); } }
+      ],
+      pdfCols: [0.16, 0.6, 0.24]
     }
   ];
 
@@ -500,7 +518,12 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     if (!cfg.titleLines) return [cfg.title];
     return [cfg.titleLines[0] + ' ', h('br', { class: 'tbr' }), cfg.titleLines[1]];
   }
-  function countText(n) { return n === 0 ? 'עוד אין אירועים' : n === 1 ? 'אירוע אחד' : n + ' אירועים'; }
+  /* what one entry is called; journal 1 to 3 hold "events", the credit box holds "credits" */
+  var EVENT_WORDS = { one: 'אירוע', many: 'אירועים', single: 'אירוע אחד',
+    emptyTable: 'עוד אין אירועים בטבלה. מלא אירוע בלשונית "מילוי היומן" והוא יופיע כאן.',
+    emptyPdf: 'עוד אין אירועים לשמירה. מלא אירוע ואז נסה שוב.' };
+  function wordsOf(cfg) { return cfg.words || EVENT_WORDS; }
+  function countText(n, cfg) { var w = wordsOf(cfg); return n === 0 ? 'עוד אין ' + w.many : n === 1 ? w.single : n + ' ' + w.many; }
 
   var dl = null;
 
@@ -557,6 +580,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     var again = new Set();
     var col = null, ready = false, firstSnap = true, errored = false, tableVisible = false;
     var P = cfg.id + '-';
+    var W = wordsOf(cfg);
 
     /* the journal's screen: same markup the single-journal page had, with ids made unique per journal */
     var statusEl = h('button', { type: 'button', class: 'status', 'data-state': 'wait', role: 'status', 'aria-live': 'polite' }, 'מתחבר…');
@@ -564,7 +588,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     var tabFill = h('button', { type: 'button', role: 'tab', id: P + 'tab-fill', 'aria-selected': 'true', 'aria-controls': P + 'view-fill' }, 'מילוי היומן');
     var tabTable = h('button', { type: 'button', role: 'tab', id: P + 'tab-table', 'aria-selected': 'false', 'aria-controls': P + 'view-table' }, 'תצוגת טבלה');
     var cardsEl = h('div', { class: 'cards', style: 'display:flex;flex-direction:column;gap:16px;min-width:0' });
-    var addBtn = h('button', { type: 'button', class: 'add' }, '+ הוספת אירוע');
+    var addBtn = h('button', { type: 'button', class: 'add' }, '+ הוספת ' + W.one);
     var viewFill = h('section', { id: P + 'view-fill', role: 'tabpanel', 'aria-labelledby': P + 'tab-fill', style: 'display:flex;flex-direction:column;gap:16px;min-width:0' }, cardsEl, addBtn);
     var copyBtn = h('button', { type: 'button', class: 'btn' }, 'העתקת הטבלה');
     var pdfBtn = h('button', { type: 'button', class: 'btn', hidden: true }, 'שמירה כקובץ PDF');
@@ -908,7 +932,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         removeEntry(id);
       });
       card.append(h('div', { class: 'card-head' },
-        h('h2', null, 'אירוע ', h('span', { class: 'n', text: '1' })),
+        h('h2', null, W.one + ' ', h('span', { class: 'n', text: '1' })),
         h('span', { class: 'when', text: whenShort(e.createdAt) }), del));
 
       FIELDS.forEach(function (f) {
@@ -1045,7 +1069,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       return list.map(function (e, i) {
         var cells = cfg.columns.map(function (c) { return c.cell(e); });
         cells.when = e.createdAt;
-        cells.meta = 'אירוע ' + (i + 1) + ' · ' + whenShort(e.createdAt);
+        cells.meta = W.one + ' ' + (i + 1) + ' · ' + whenShort(e.createdAt);
         return cells;
       });
     }
@@ -1053,7 +1077,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       var rows = tableRows();
       tbody.replaceChildren();
       if (!rows.length) {
-        tbody.append(h('tr', null, h('td', { colspan: HEAD.length, class: 'none', text: 'עוד אין אירועים בטבלה. מלא אירוע בלשונית "מילוי היומן" והוא יופיע כאן.' })));
+        tbody.append(h('tr', null, h('td', { colspan: HEAD.length, class: 'none', text: W.emptyTable })));
         return;
       }
       rows.forEach(function (r) {
@@ -1245,7 +1269,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
 
       rows.forEach(function (r, ri) {
         var when = new Date(r.when);
-        var whenTxt = 'אירוע ' + (ri + 1) + '\n' +
+        var whenTxt = wordsOf(cfg).one + ' ' + (ri + 1) + '\n' +
           when.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric' }) + '\n' +
           when.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
         var cells = [whenTxt].concat(Array.prototype.slice.call(r)).map(function (c, i) { return wrap(c || '', colW[i] - 2 * PADX, '30px ' + FB); });
@@ -1330,7 +1354,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
   var pickFrom = null;
   function savePdf(j, from) {
     var rows = j.rows();
-    if (!rows.length) { from.say('ב' + j.cfg.title + ' עוד אין אירועים לשמירה. מלא אירוע ואז נסה שוב.'); return; }
+    if (!rows.length) { from.say('ב' + j.cfg.title + ' ' + wordsOf(j.cfg).emptyPdf); return; }
     var btns = journals.map(function (x) { return x.pdfButton(); });
     btns.forEach(function (b) { b.disabled = true; });
     from.say('מכין את ה-PDF של ' + j.cfg.title + '…');
@@ -1349,7 +1373,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     journals.forEach(function (j) {
       var n = j.count();
       var b = h('button', { type: 'button', class: 'dlg-opt', 'aria-current': j === from ? 'true' : null },
-        h('b', { text: j.cfg.title }), h('small', { text: countText(n) }));
+        h('b', { text: j.cfg.title }), h('small', { text: countText(n, j.cfg) }));
       b.addEventListener('click', function () { dlg.close(); savePdf(j, pickFrom); });
       list.append(b);
     });
@@ -1375,7 +1399,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     j.onchange = function () { if (current === null) refreshShelf(); };
   });
   function refreshShelf() {
-    journals.forEach(function (j) { shelfCards[j.cfg.id].count.textContent = countText(j.count()); });
+    journals.forEach(function (j) { shelfCards[j.cfg.id].count.textContent = countText(j.count(), j.cfg); });
   }
   function reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function names(j, on) {
