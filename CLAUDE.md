@@ -63,6 +63,12 @@ Journal 4 ("תיבת קרדיט", added December 2026) is the psychologist's thi
 
 An entry is called "קרדיט" instead of "אירוע": a journal definition may carry `words` (one, many, single, emptyTable, emptyPdf), and journals without it keep the original "אירוע" wording. Journal 4 has its own localStorage key `mood-journal-4` and its own IndexedDB database `mood-journal-4`.
 
+Journal 5 ("רגעים של נוחות", added December 2026): noticing what in another person makes the owner feel at ease (how they talk, their body language) and how that ease shows in him (in the body, in behaviour), plus an optional 0 to 100 "how comfortable" slider. The owner asked that its wording stay general and gender neutral, so it fits any user and any person they meet; keep it that way. Entry:
+
+`{ id, createdAt, updatedAt, meeting, talk, talkTags: [], bodyLang, bodyLangTags: [], myBody, myBodyTags: [], myBehavior, myBehaviorTags: [], comfort }`
+
+An entry is called "רגע". `comfort` is `null` until its slider is first moved. Journal 5 has its own localStorage key `mood-journal-5` and its own IndexedDB database `mood-journal-5`.
+
 Never put personal entry text into the code, not even as an example or a default. The repository is public, and the owner fills in his own entries on the device.
 
 Screen look switch (added December 2026): a small button in the top row of every screen cycles automatic (follows the phone, the default) → light → dark. It only sets `data-theme` on `<html>` (the colour tokens for both themes are the original ones), saves the choice in localStorage under `mood-journal-theme`, and a tiny script in `<head>` applies it before the page is drawn. The PDF is always light.

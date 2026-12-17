@@ -370,6 +370,13 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     [10, 'טיעונים רגשיים', 'הסקת מסקנות על סמך רגשות במקום על סמך עובדות']
   ];
   var CREDIT_KINDS = ['התמודדות', 'עשייה', 'רגע טוב'];
+  /* "רגעים של נוחות": worded so it fits anyone, about anyone */
+  var COMFORT_TALK = ['טון רגוע', 'הקשבה עד הסוף', 'התעניינות בשלומי', 'בלי לחץ של זמן', 'הומור', 'שיחה בגובה העיניים', 'מילים חמות', 'סבלנות'];
+  var COMFORT_BODYLANG = ['חיוך', 'קשר עין', 'הנהון', 'תנוחה פתוחה', 'פנים רגועות', 'קול שקט ונעים', 'תנועות רגועות', 'מרחק נעים'];
+  var COMFORT_MYBODY = ['נשימה רגועה', 'כתפיים רפויות', 'גוף משוחרר', 'דופק רגיל', 'פנים רפויות', 'חיוך שעלה לבד', 'ידיים רגועות'];
+  var COMFORT_MYBEHAVIOR = ['דיברתי בחופשיות', 'שאלתי שאלות', 'צחקתי', 'הסתכלתי בעיניים', 'לא תכננתי מה להגיד', 'שיתפתי דברים', 'לא מיהרתי לסיים'];
+  function tagPairs(list) { return function () { return list.map(function (t) { return [t, t]; }); }; }
+  function tagsAndText(e, tagsKey, key) { return [e[tagsKey].join(' · '), e[key].trim()].filter(Boolean).join('\n'); }
   function emotionsText(e) { return e.emotions.map(function (x) { return x.n + ' · ' + x.v + '%'; }).join('\n'); }
 
   var JOURNALS = [
@@ -477,6 +484,35 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         { head: 'סוג', small: 'התמודדות / עשייה / רגע טוב', w: 30, pdf: 'התמודדות / עשייה / רגע טוב', cell: function (e) { return e.kinds.join(' · '); } }
       ],
       pdfCols: [0.16, 0.6, 0.24]
+    },
+    {
+      id: 'j5', title: 'רגעים של נוחות', sub: 'מה באדם שמולי גורם לי להרגיש בנוח, ואיך הנוחות הזו מתבטאת אצלי.',
+      lsKey: 'mood-journal-5', db: 'mood-journal-5', store: 'entries', pdfName: 'comfort-moments.pdf',
+      words: { one: 'רגע', many: 'רגעים', single: 'רגע אחד',
+        emptyTable: 'עוד אין רגעים בטבלה. רגע שנכתב בלשונית "מילוי היומן" יופיע כאן.',
+        emptyPdf: 'עוד אין רגעים לשמירה. אפשר לכתוב רגע ואז לנסות שוב.' },
+      fields: [
+        { type: 'text', key: 'meeting', title: 'המפגש', q: 'עם מי זה היה, ומה קרה?', rows: 2, ph: 'כאן כותבים עם מי זה היה ומה קרה' },
+        { type: 'chipsText', key: 'talk', tagsKey: 'talkTags', title: 'הדרך שבה מדברים איתי', q: 'מה בדרך הדיבור של האדם שמולי גורם לי להרגיש בנוח?', rows: 2,
+          ph: 'כאן אפשר לפרט במילים, בנוסף לכפתורים שסומנו', tagsLabel: 'דרך הדיבור', tags: tagPairs(COMFORT_TALK) },
+        { type: 'chipsText', key: 'bodyLang', tagsKey: 'bodyLangTags', title: 'שפת הגוף של האדם שמולי', q: 'מה בשפת הגוף מרגיע אותי?', rows: 2,
+          ph: 'כאן אפשר לפרט במילים, בנוסף לכפתורים שסומנו', tagsLabel: 'שפת גוף', tags: tagPairs(COMFORT_BODYLANG) },
+        { type: 'chipsText', key: 'myBody', tagsKey: 'myBodyTags', title: 'איך הנוחות מורגשת אצלי בגוף', q: 'מה הרגשתי בגוף כשהיה לי נוח?', rows: 2,
+          ph: 'כאן אפשר לפרט במילים, בנוסף לכפתורים שסומנו', tagsLabel: 'תחושות בגוף', tags: tagPairs(COMFORT_MYBODY) },
+        { type: 'chipsText', key: 'myBehavior', tagsKey: 'myBehaviorTags', title: 'איך הנוחות מתבטאת אצלי בהתנהגות', q: 'מה עשיתי אחרת כשהיה לי נוח?', rows: 2,
+          ph: 'כאן אפשר לפרט במילים, בנוסף לכפתורים שסומנו', tagsLabel: 'התנהגות', tags: tagPairs(COMFORT_MYBEHAVIOR) },
+        { type: 'slider', key: 'comfort', title: 'כמה נוח היה לי', q: 'מ־0 עד 100%, לא חובה', name: 'רמת הנוחות',
+          hint: 'עוד לא סומן. אפשר להזיז את הסליידר לפי כמה נוח היה, או להשאיר ריק.' }
+      ],
+      columns: [
+        { head: 'המפגש', small: 'עם מי ומה קרה?', w: 17, pdf: 'עם מי זה היה, ומה קרה?', cell: function (e) { return e.meeting.trim(); } },
+        { head: 'דרך הדיבור', small: 'איך מדברים איתי', w: 18, pdf: 'מה בדרך הדיבור גורם לי להרגיש בנוח?', cell: function (e) { return tagsAndText(e, 'talkTags', 'talk'); } },
+        { head: 'שפת הגוף', small: 'של האדם שמולי', w: 17, pdf: 'מה בשפת הגוף מרגיע אותי?', cell: function (e) { return tagsAndText(e, 'bodyLangTags', 'bodyLang'); } },
+        { head: 'אצלי בגוף', small: 'איך הנוחות מורגשת', w: 17, pdf: 'מה הרגשתי בגוף כשהיה לי נוח?', cell: function (e) { return tagsAndText(e, 'myBodyTags', 'myBody'); } },
+        { head: 'אצלי בהתנהגות', small: 'איך הנוחות מתבטאת', w: 18, pdf: 'מה עשיתי אחרת כשהיה לי נוח?', cell: function (e) { return tagsAndText(e, 'myBehaviorTags', 'myBehavior'); } },
+        { head: 'כמה נוח', small: '0 עד 100%', w: 13, pdf: 'כמה נוח היה לי (0 עד 100%)', cell: function (e) { return e.comfort == null ? '' : e.comfort + '%'; } }
+      ],
+      pdfCols: [0.11, 0.15, 0.16, 0.15, 0.15, 0.16, 0.12]
     }
   ];
 
