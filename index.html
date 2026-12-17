@@ -301,7 +301,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     <header class="top">
       <div>
         <h1 id="shelf-title">היומנים שלי</h1>
-        <p class="sub">בחר יומן כדי למלא אותו או לראות את הטבלה שלו</p>
+        <p class="sub">בוחרים יומן כדי למלא אותו או לראות את הטבלה שלו</p>
       </div>
     </header>
     <div id="shelf-list" class="shelf-list"></div>
@@ -327,27 +327,67 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
   /* ---------- the journals ----------
      Each journal is one definition: its texts, its fields (in the order of the printed worksheet), its table columns and its PDF columns.
      Adding a journal later means adding one more definition here; the engine below draws, saves, tabulates and prints it. */
+  /* the bank words are written for everyone (עצוב/ה); entries saved with the earlier wording still match */
+  var EMOTION_RENAMES = {
+    'עצוב': 'עצוב/ה',
+    'מדוכא': 'מדוכא/ת',
+    'אומלל': 'אומלל/ה',
+    'מדוכדך': 'מדוכדך/ת',
+    'חרד': 'חרד/ה',
+    'מודאג': 'מודאג/ת',
+    'מבוהל': 'מבוהל/ת',
+    'מפוחד': 'מפוחד/ת',
+    'מבועת': 'מבועת/ת',
+    'מתוח': 'מתוח/ה',
+    'לחוץ': 'לחוץ/ה',
+    'נחות': 'נחות/ה',
+    'דפוק': 'דפוק/ה',
+    'חסר ערך': 'חסר/ת ערך',
+    'לקוי': 'לקוי/ה',
+    'פגום': 'פגום/ה',
+    'לא יוצלח': 'לא יוצלח/ית',
+    'בודד': 'בודד/ה',
+    'דחוי': 'דחוי/ה',
+    'נטוש': 'נטוש/ה',
+    'לא אהוב': 'לא אהוב/ה',
+    'אווילי': 'אווילי/ת',
+    'מושפל': 'מושפל/ת',
+    'מובך': 'מובך/ת',
+    'חסר תקווה': 'חסר/ת תקווה',
+    'מיואש': 'מיואש/ת',
+    'פסימי': 'פסימי/ת',
+    'מתוסכל': 'מתוסכל/ת',
+    'תקוע': 'תקוע/ה',
+    'מובס': 'מובס/ת',
+    'מנוצח': 'מנוצח/ת',
+    'כועס': 'כועס/ת',
+    'ממורמר': 'ממורמר/ת',
+    'מעוצבן': 'מעוצבן/ת',
+    'זועם': 'זועם/ת',
+    'רותח': 'רותח/ת',
+    'פגוע': 'פגוע/ה'
+  };
   var BANK_1 = [
-    ['עצוב', 'מדוכא', 'אומלל', 'נוגה', 'מדוכדך'],
-    ['חרד', 'מודאג', 'מבוהל', 'מפוחד', 'מבועת', 'מתוח'],
+    ['עצוב/ה', 'מדוכא/ת', 'אומלל/ה', 'נוגה', 'מדוכדך/ת'],
+    ['חרד/ה', 'מודאג/ת', 'מבוהל/ת', 'מפוחד/ת', 'מבועת/ת', 'מתוח/ה'],
     ['אשמה', 'חרטה', 'בושה', 'ייסורי מצפון'],
-    ['נחות', 'דפוק', 'חסר ערך', 'לקוי', 'פגום', 'לא יוצלח'],
-    ['בודד', 'לבד', 'דחוי', 'נטוש', 'לא אהוב'],
-    ['מבוכה', 'אווילי', 'מושפל', 'לא בנוח', 'מובך'],
-    ['חוסר תקווה', 'מיואש', 'פסימי', 'ייאוש'],
-    ['מתוסכל', 'תקוע', 'מובס', 'מנוצח'],
-    ['כועס', 'ממורמר', 'רוגז', 'מעוצבן', 'זועם', 'רותח', 'פגוע']
+    ['נחות/ה', 'דפוק/ה', 'חסר/ת ערך', 'לקוי/ה', 'פגום/ה', 'לא יוצלח/ית'],
+    ['בודד/ה', 'לבד', 'דחוי/ה', 'נטוש/ה', 'לא אהוב/ה'],
+    ['מבוכה', 'אווילי/ת', 'מושפל/ת', 'לא בנוח', 'מובך/ת'],
+    ['חוסר תקווה', 'מיואש/ת', 'פסימי/ת', 'ייאוש'],
+    ['מתוסכל/ת', 'תקוע/ה', 'מובס/ת', 'מנוצח/ת'],
+    ['כועס/ת', 'ממורמר/ת', 'רוגז', 'מעוצבן/ת', 'זועם/ת', 'רותח/ת', 'פגוע/ה']
   ];
   var BANK_2 = [
-    ['עצוב', 'מדוכא', 'אומלל', 'נוגה', 'מדוכדך'],
-    ['חרד', 'מודאג', 'מבוהל', 'מפוחד', 'מבועת', 'מתוח', 'לחוץ'],
+    ['עצוב/ה', 'מדוכא/ת', 'אומלל/ה', 'נוגה', 'מדוכדך/ת'],
+    ['חרד/ה', 'מודאג/ת', 'מבוהל/ת', 'מפוחד/ת', 'מבועת/ת', 'מתוח/ה', 'לחוץ/ה'],
     ['אשמה', 'חרטה', 'בושה', 'ייסורי מצפון'],
-    ['נחות', 'דפוק', 'חסר ערך', 'לקוי', 'פגום', 'לא יוצלח'],
-    ['בודד', 'לבד', 'דחוי', 'נטוש', 'לא אהוב'],
-    ['מבוכה', 'אווילי', 'מושפל', 'לא בנוח', 'מובך'],
-    ['חסר תקווה', 'מיואש', 'פסימי', 'ייאוש'],
-    ['מתוסכל', 'תקוע', 'מובס', 'מנוצח'],
-    ['כועס', 'ממורמר', 'רוגז', 'מעוצבן', 'זועם', 'רותח', 'פגוע']
+    ['נחות/ה', 'דפוק/ה', 'חסר/ת ערך', 'לקוי/ה', 'פגום/ה', 'לא יוצלח/ית'],
+    ['בודד/ה', 'לבד', 'דחוי/ה', 'נטוש/ה', 'לא אהוב/ה'],
+    ['מבוכה', 'אווילי/ת', 'מושפל/ת', 'לא בנוח', 'מובך/ת'],
+    ['חסר/ת תקווה', 'מיואש/ת', 'פסימי/ת', 'ייאוש'],
+    ['מתוסכל/ת', 'תקוע/ה', 'מובס/ת', 'מנוצח/ת'],
+    ['כועס/ת', 'ממורמר/ת', 'רוגז', 'מעוצבן/ת', 'זועם/ת', 'רותח/ת', 'פגוע/ה']
   ];
   var FFF = [['fight', 'נלחמתי', 'Fight'], ['flight', 'ברחתי', 'Flight'], ['freeze', 'קפאתי', 'Freeze']];
   var BODY = [
@@ -360,7 +400,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
   var DISTORTIONS = [
     [1, 'הכללת יתר', 'כשאירוע בודד נראה כדפוס קבוע שלא ישתנה ושיתרחש תמיד'],
     [2, 'קריאת מחשבות', 'ניחוש "וידיעה" מה האדם האחר חושב עליי'],
-    [3, 'הצמדת תוויות', 'במקום למשל אמירה "טעיתי", תיוג: "אני דפוק" / "אני אפס"'],
+    [3, 'הצמדת תוויות', 'במקום למשל אמירה "טעיתי", תיוג: "אני דפוק/ה" / "אני אפס"'],
     [4, 'חשיבת משפטי חייב', 'חייב / מוכרח / צריך, שימוש תכוף במילים אלה'],
     [5, 'קפיצה למסקנות', 'כשהן חסרות בסיס'],
     [6, 'הכל או לא כלום', 'ראייה של דברים ומצבים ב"שחור – לבן", חשיבה דיכוטומית'],
@@ -384,14 +424,14 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       id: 'j1', title: 'יומן מצב רוח 1', sub: 'אירוע, מחשבה, רגש, התנהגות וגוף',
       lsKey: 'mood-journal-1', db: 'mood-journal-1', store: 'entries', pdfName: 'mood-journal-1.pdf',
       fields: [
-        { type: 'text', key: 'event', title: 'אירוע', q: 'מה קרה?', rows: 2, ph: 'כתוב כאן מה קרה' },
-        { type: 'text', key: 'thought', title: 'מחשבה', q: 'מה עבר לי בראש?', rows: 2, ph: 'כתוב כאן מה עבר לך בראש' },
+        { type: 'text', key: 'event', title: 'אירוע', q: 'מה קרה?', rows: 2, ph: 'כאן כותבים מה קרה' },
+        { type: 'text', key: 'thought', title: 'מחשבה', q: 'מה עבר לי בראש?', rows: 2, ph: 'כאן כותבים מה עבר לי בראש' },
         { type: 'emotions', key: 'emotions', title: 'רגש ועוצמה', q: 'איזה רגש/ות הרגשתי ובאיזו עוצמה (0 עד 100%)', bank: BANK_1 },
         { type: 'chipsText', key: 'behavior', tagsKey: 'fff', title: 'התנהגות', q: 'מה עשיתי? איך הגבתי? FFF', rows: 3,
-          ph: 'פרט כאן מה עשית ואיך הגבת, בנוסף לכפתורים שסימנת למעלה', tagsLabel: 'FFF',
+          ph: 'כאן אפשר לפרט מה עשיתי ואיך הגבתי, בנוסף לכפתורים שסומנו למעלה', tagsLabel: 'FFF',
           tags: function () { return FFF.map(function (f) { return [f[0], h('span', null, f[1], h('small', { text: f[2] }))]; }); } },
         { type: 'chipsText', key: 'body', tagsKey: 'bodyTags', title: 'סימפטומים גופניים', q: 'האם היו תחושות גופניות? איזה?', rows: 2,
-          ph: 'תאר כאן במילים שלך מה הרגשת בגוף', tagsLabel: 'תחושות גופניות',
+          ph: 'כאן אפשר לתאר במילים שלי מה הרגשתי בגוף', tagsLabel: 'תחושות גופניות',
           tags: function () { return BODY.map(function (t) { return [t, t]; }); } }
       ],
       columns: [
@@ -412,25 +452,25 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       id: 'j2', title: 'יומן מצב רוח 2', sub: 'אירוע, מחשבה, רגש, טעות חשיבה ומחשבה חלופית',
       lsKey: 'mood-journal-2', db: 'mood-journal-2', store: 'entries', pdfName: 'mood-journal-2.pdf',
       fields: [
-        { type: 'text', key: 'event', title: 'אירוע', q: 'מה קרה? עם מי? במה הבחנתי? למה הגבתי?', rows: 2, ph: 'כתוב כאן מה קרה' },
-        { type: 'text', key: 'thought', title: 'מחשבה', q: 'מה עבר לי בראש? מה הכי הטריד אותי?', rows: 2, ph: 'כתוב כאן מה עבר לך בראש' },
+        { type: 'text', key: 'event', title: 'אירוע', q: 'מה קרה? עם מי? במה הבחנתי? למה הגבתי?', rows: 2, ph: 'כאן כותבים מה קרה' },
+        { type: 'text', key: 'thought', title: 'מחשבה', q: 'מה עבר לי בראש? מה הכי הטריד אותי?', rows: 2, ph: 'כאן כותבים מה עבר לי בראש' },
         { type: 'emotions', key: 'emotions', title: 'רגש ועוצמה', q: 'איזה רגש/ות הרגשתי ובאיזו עוצמה (0 עד 100%)', bank: BANK_2 },
-        { type: 'multi', key: 'distortions', title: 'טעות חשיבה', q: 'מהי טעות החשיבה שאני מבצע באירוע הזה?', items: DISTORTIONS,
-          hint: 'לחץ על טעות החשיבה שזיהית. אפשר לבחור יותר מאחת.' },
-        { type: 'text', key: 'alternative', title: 'מחשבה חלופית', q: 'איזו מחשבה חלופית, מבוססת עובדות מציאות, אני יכול לומר לעצמי?', rows: 3,
-          ph: 'כתוב כאן מחשבה חלופית שמבוססת על עובדות' },
-        { type: 'slider', key: 'belief', title: 'עוצמת האמונה במחשבה החלופית', q: 'כמה אני מאמין במחשבה החלופית (0 עד 100%)',
-          name: 'אמונה במחשבה החלופית', hint: 'עוד לא סימנת. הזז את הסליידר לפי כמה אתה מאמין במחשבה החלופית.' }
+        { type: 'multi', key: 'distortions', title: 'טעות חשיבה', q: 'מהי טעות החשיבה שאני מבצע/ת באירוע הזה?', items: DISTORTIONS,
+          hint: 'בוחרים את טעות החשיבה שזוהתה. אפשר לבחור יותר מאחת.' },
+        { type: 'text', key: 'alternative', title: 'מחשבה חלופית', q: 'איזו מחשבה חלופית, מבוססת עובדות מציאות, אני יכול/ה לומר לעצמי?', rows: 3,
+          ph: 'כאן כותבים מחשבה חלופית שמבוססת על עובדות' },
+        { type: 'slider', key: 'belief', title: 'עוצמת האמונה במחשבה החלופית', q: 'כמה אני מאמין/ה במחשבה החלופית (0 עד 100%)',
+          name: 'אמונה במחשבה החלופית', hint: 'עוד לא סומן. מזיזים את הסליידר לפי עוצמת האמונה במחשבה החלופית.' }
       ],
       columns: [
         { head: 'אירוע', small: 'מה קרה?', w: 17, pdf: 'מה קרה? עם מי? במה הבחנתי? למה הגבתי?', cell: function (e) { return e.event.trim(); } },
         { head: 'מחשבה', small: 'מה עבר לי בראש?', w: 18, pdf: 'מה עבר לי בראש? מה הכי הטריד אותי?', cell: function (e) { return e.thought.trim(); } },
         { head: 'רגש ועוצמה', small: '0 עד 100%', w: 15, pdf: 'איזה רגש/ות הרגשתי ובאיזו עוצמה (0 עד 100%)', cell: emotionsText },
-        { head: 'טעות חשיבה', small: 'מהי טעות החשיבה?', w: 17, pdf: 'מהי טעות החשיבה שאני מבצע באירוע הזה?', cell: function (e) {
+        { head: 'טעות חשיבה', small: 'מהי טעות החשיבה?', w: 17, pdf: 'מהי טעות החשיבה שאני מבצע/ת באירוע הזה?', cell: function (e) {
           return e.distortions.map(function (k) { var d = DISTORTIONS.find(function (x) { return x[0] === k; }); return d ? d[1] : ''; }).filter(Boolean).join('\n');
         } },
-        { head: 'מחשבה חלופית', small: 'מה אני יכול לומר לעצמי?', w: 20, pdf: 'איזו מחשבה חלופית, מבוססת עובדות, אני יכול לומר לעצמי?', cell: function (e) { return e.alternative.trim(); } },
-        { head: 'עוצמת אמונה', small: 'במחשבה החלופית', w: 13, pdf: 'כמה אני מאמין במחשבה החלופית (0 עד 100%)', cell: function (e) {
+        { head: 'מחשבה חלופית', small: 'מה אני יכול/ה לומר לעצמי?', w: 20, pdf: 'איזו מחשבה חלופית, מבוססת עובדות, אני יכול/ה לומר לעצמי?', cell: function (e) { return e.alternative.trim(); } },
+        { head: 'עוצמת אמונה', small: 'במחשבה החלופית', w: 13, pdf: 'כמה אני מאמין/ה במחשבה החלופית (0 עד 100%)', cell: function (e) {
           return e.belief == null ? '' : e.belief + '%';
         } }
       ],
@@ -441,20 +481,20 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       sub: 'תיעוד אירועים יומיומיים שבהם עולה המילה ״חייב״, ״מוכרח״ או ״צריך״ — ובחינת היעד, הרגש והניסוח מחדש.',
       lsKey: 'mood-journal-3', db: 'mood-journal-3', store: 'entries', pdfName: 'mood-journal-3.pdf',
       fields: [
-        { type: 'text', key: 'situation', title: '1. מה קרה באירוע?', q: 'משפט או שניים על הסיטואציה', rows: 2, ph: 'כתוב כאן מה קרה' },
-        { type: 'text', key: 'mustStatement', title: '2. משפט ה״חייב / מוכרח / צריך״', q: 'המשפט שעלה באותו רגע', rows: 2, ph: 'כתוב כאן את המשפט שעלה' },
+        { type: 'text', key: 'situation', title: '1. מה קרה באירוע?', q: 'משפט או שניים על הסיטואציה', rows: 2, ph: 'כאן כותבים מה קרה' },
+        { type: 'text', key: 'mustStatement', title: '2. משפט ה״חייב / מוכרח / צריך״', q: 'המשפט שעלה באותו רגע', rows: 2, ph: 'כאן כותבים את המשפט שעלה' },
         { type: 'choiceText', key: 'goalOrRuleDetails', choiceKey: 'classification', options: ['יעד', 'חוק'], choiceLabel: 'יעד או חוק',
-          title: '3. יעד או חוק? ומה היעד/המטרה?', q: 'יעד שבחרת לקדם או חוק נוקשה', rows: 2, ph: 'בחר למעלה יעד או חוק, וכתוב כאן מה היעד או המטרה' },
+          title: '3. יעד או חוק? ומה היעד/המטרה?', q: 'יעד שבחרתי לקדם או חוק נוקשה', rows: 2, ph: 'בוחרים למעלה יעד או חוק, וכותבים כאן מה היעד או המטרה' },
         { type: 'emotions', key: 'emotions', legacyKey: 'dominantEmotion', title: '4. הרגש הדומיננטי', q: 'לחץ, כעס, תסכול, עייפות, אשמה וכו׳', bank: BANK_2 },
-        { type: 'text', key: 'reframe', title: '5. ניסוח מחדש כיעד/בחירה', q: '״היעד שלי הוא...״ / ״חשוב לי כי...״', rows: 3, ph: 'כתוב כאן את הניסוח החדש' },
-        { type: 'text', key: 'feelingChanged', title: '6. האם ההרגשה שלי השתפרה לאחר הניסוח החדש?', q: '', rows: 2, ph: 'כתוב כאן אם ההרגשה השתפרה, ואיך' },
-        { type: 'sliderText', key: 'beliefNote', sliderKey: 'belief', title: '7. כמה אני מאמין לניסוח החדש?', q: 'אפשר לסמן באחוזים, לכתוב במילים, או גם וגם', rows: 2,
-          ph: 'כתוב כאן במילים כמה אתה מאמין לניסוח החדש', name: 'אמונה בניסוח החדש', hint: 'עוד לא סימנת אחוזים. הזז את הסליידר, או כתוב במילים למטה.' }
+        { type: 'text', key: 'reframe', title: '5. ניסוח מחדש כיעד/בחירה', q: '״היעד שלי הוא...״ / ״חשוב לי כי...״', rows: 3, ph: 'כאן כותבים את הניסוח החדש' },
+        { type: 'text', key: 'feelingChanged', title: '6. האם ההרגשה שלי השתפרה לאחר הניסוח החדש?', q: '', rows: 2, ph: 'כאן כותבים אם ההרגשה השתפרה, ואיך' },
+        { type: 'sliderText', key: 'beliefNote', sliderKey: 'belief', title: '7. כמה אני מאמין/ה לניסוח החדש?', q: 'אפשר לסמן באחוזים, לכתוב במילים, או גם וגם', rows: 2,
+          ph: 'כאן כותבים במילים כמה אני מאמין/ה לניסוח החדש', name: 'אמונה בניסוח החדש', hint: 'עוד לא סומנו אחוזים. מזיזים את הסליידר, או כותבים במילים למטה.' }
       ],
       columns: [
         { head: '1. מה קרה באירוע?', small: 'משפט או שניים על הסיטואציה', w: 15, pdf: 'משפט או שניים על הסיטואציה', cell: function (e) { return e.situation.trim(); } },
         { head: '2. משפט ה״חייב / מוכרח / צריך״', small: 'המשפט שעלה באותו רגע', w: 14, pdf: 'המשפט שעלה באותו רגע', cell: function (e) { return e.mustStatement.trim(); } },
-        { head: '3. יעד או חוק? ומה היעד/המטרה?', small: 'יעד שבחרת לקדם או חוק נוקשה', w: 16, pdf: 'יעד שבחרת לקדם או חוק נוקשה', cell: function (e) {
+        { head: '3. יעד או חוק? ומה היעד/המטרה?', small: 'יעד שבחרתי לקדם או חוק נוקשה', w: 16, pdf: 'יעד שבחרתי לקדם או חוק נוקשה', cell: function (e) {
           return [e.classification, e.goalOrRuleDetails.trim()].filter(Boolean).join(' — ');
         } },
         { head: '4. הרגש הדומיננטי', small: 'לחץ, כעס, תסכול, עייפות, אשמה וכו׳', w: 14, pdf: 'לחץ, כעס, תסכול, עייפות, אשמה וכו׳', cell: function (e) {
@@ -462,7 +502,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         } },
         { head: '5. ניסוח מחדש כיעד/בחירה', small: '״היעד שלי הוא...״ / ״חשוב לי כי...״', w: 15, pdf: '״היעד שלי הוא...״ / ״חשוב לי כי...״', cell: function (e) { return e.reframe.trim(); } },
         { head: '6. האם ההרגשה שלי השתפרה לאחר הניסוח החדש?', small: '', w: 13, pdf: '', cell: function (e) { return e.feelingChanged.trim(); } },
-        { head: '7. כמה אני מאמין לניסוח החדש?', small: 'באחוזים או במילים', w: 13, pdf: 'באחוזים או במילים', cell: function (e) {
+        { head: '7. כמה אני מאמין/ה לניסוח החדש?', small: 'באחוזים או במילים', w: 13, pdf: 'באחוזים או במילים', cell: function (e) {
           return [e.belief == null ? '' : e.belief + '%', e.beliefNote.trim()].filter(Boolean).join('\n');
         } }
       ],
@@ -472,11 +512,11 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       id: 'j4', title: 'תיבת קרדיט', sub: 'רגעים קטנים מהיומיום: התמודדות, עשייה או רגע טוב שלי. משפט קצר על כל אחד.',
       lsKey: 'mood-journal-4', db: 'mood-journal-4', store: 'entries', pdfName: 'credit-box.pdf',
       words: { one: 'קרדיט', many: 'קרדיטים', single: 'קרדיט אחד',
-        emptyTable: 'עוד אין קרדיטים בטבלה. כתוב קרדיט בלשונית "מילוי היומן" והוא יופיע כאן.',
-        emptyPdf: 'עוד אין קרדיטים לשמירה. כתוב קרדיט ואז נסה שוב.' },
+        emptyTable: 'עוד אין קרדיטים בטבלה. קרדיט שנכתב בלשונית "מילוי היומן" יופיע כאן.',
+        emptyPdf: 'עוד אין קרדיטים לשמירה. אפשר לכתוב קרדיט ואז לנסות שוב.' },
       fields: [
         { type: 'chipsText', key: 'credit', tagsKey: 'kinds', title: 'הקרדיט שלי', q: 'מה עשיתי, במה התמודדתי, או מה היה רגע טוב שלי? משפט קצר מספיק', rows: 2,
-          ph: 'כתוב כאן משפט קצר. לדוגמה: ״ביקשתי עזרה כשלא ידעתי משהו״', tagsLabel: 'סוג הקרדיט',
+          ph: 'כאן כותבים משפט קצר. לדוגמה: ״ביקשתי עזרה כשלא ידעתי משהו״', tagsLabel: 'סוג הקרדיט',
           tags: function () { return CREDIT_KINDS.map(function (k) { return [k, k]; }); } }
       ],
       columns: [
@@ -556,8 +596,8 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
   }
   /* what one entry is called; journal 1 to 3 hold "events", the credit box holds "credits" */
   var EVENT_WORDS = { one: 'אירוע', many: 'אירועים', single: 'אירוע אחד',
-    emptyTable: 'עוד אין אירועים בטבלה. מלא אירוע בלשונית "מילוי היומן" והוא יופיע כאן.',
-    emptyPdf: 'עוד אין אירועים לשמירה. מלא אירוע ואז נסה שוב.' };
+    emptyTable: 'עוד אין אירועים בטבלה. אירוע שנכתב בלשונית "מילוי היומן" יופיע כאן.',
+    emptyPdf: 'עוד אין אירועים לשמירה. אפשר למלא אירוע ואז לנסות שוב.' };
   function wordsOf(cfg) { return cfg.words || EVENT_WORDS; }
   function countText(n, cfg) { var w = wordsOf(cfg); return n === 0 ? 'עוד אין ' + w.many : n === 1 ? w.single : n + ' ' + w.many; }
 
@@ -578,7 +618,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
   function paintThemeButton(b) {
     b.innerHTML = THEME_ICON[themeNow];
     b.append(document.createTextNode(THEME_TEXT[themeNow]));
-    b.setAttribute('aria-label', 'מראה המסך: ' + THEME_TEXT[themeNow] + '. לחץ להחלפה');
+    b.setAttribute('aria-label', 'מראה המסך: ' + THEME_TEXT[themeNow] + '. לחיצה להחלפה');
   }
   function applyTheme() {
     var rootEl = document.documentElement;
@@ -668,7 +708,12 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         var v = r[f.key];
         if (f.type === 'text') { if (typeof v === 'string') b[f.key] = v; }
         else if (f.type === 'emotions') {
-          if (Array.isArray(v)) b[f.key] = v.filter(function (x) { return x && typeof x.n === 'string'; }).map(function (x) { return { n: x.n, v: Number(x.v) || 0 }; });
+          if (Array.isArray(v)) {
+            var seenN = {};
+            b[f.key] = v.filter(function (x) { return x && typeof x.n === 'string'; }).map(function (x) {
+              return { n: Object.prototype.hasOwnProperty.call(EMOTION_RENAMES, x.n) ? EMOTION_RENAMES[x.n] : x.n, v: Number(x.v) || 0 };
+            }).filter(function (x) { if (seenN[x.n]) return false; seenN[x.n] = true; return true; });
+          }
           if (f.legacyKey && typeof r[f.legacyKey] === 'string') b[f.legacyKey] = r[f.legacyKey];
         }
         else if (f.type === 'sliderText') {
@@ -731,7 +776,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       var state, text, note;
       if (!ready) { state = 'wait'; text = 'מתחבר…'; note = ''; }
       else if (!col) { state = 'local'; text = 'נשמר במכשיר בלבד'; note = 'השמירה כרגע רק כגיבוי בדפדפן, כי האחסון של האפליקציה לא זמין.'; }
-      else if (errored) { state = 'err'; text = 'השמירה נכשלה · לחץ לניסיון חוזר'; note = 'מה שכתבת עדיין שמור במכשיר וננסה לשמור שוב.'; }
+      else if (errored) { state = 'err'; text = 'השמירה נכשלה · לחיצה לניסיון חוזר'; note = 'מה שנכתב עדיין שמור במכשיר וננסה לשמור שוב.'; }
       else if (unsynced.size) { state = 'saving'; text = 'שומר…'; note = ''; }
       else { state = 'ok'; text = 'הכול נשמר'; note = 'כל מה שנכתב נשמר אוטומטית ונשאר גם אחרי סגירת הדף.'; }
       statusEl.dataset.state = state;
@@ -835,7 +880,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         var cur = entries.get(id);
         picked.replaceChildren();
         if (!cur[f.key].length) {
-          picked.append(h('p', { class: 'hint', text: 'עוד לא נבחר רגש. לחץ על רגש מבנק הרגשות שמתחת.' }));
+          picked.append(h('p', { class: 'hint', text: 'עוד לא נבחר רגש. בוחרים רגש מבנק הרגשות שמתחת.' }));
         }
         cur[f.key].forEach(function (em) {
           var out = h('output', { text: em.v + '%' });
@@ -855,7 +900,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
           b.setAttribute('aria-pressed', String(cur[f.key].some(function (x) { return x.n === n; })));
         });
       }
-      var bank = h('details', { class: 'bank', open: true }, h('summary', { text: 'בנק הרגשות · לחץ על מה שהרגשת' }));
+      var bank = h('details', { class: 'bank', open: true }, h('summary', { text: 'בנק הרגשות · לוחצים על מה שהרגשתי' }));
       f.bank.forEach(function (row) {
         var r = h('div', { class: 'bank-row' });
         row.forEach(function (n) {
@@ -866,7 +911,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         });
         bank.append(r);
       });
-      var own = h('input', { type: 'text', id: 'own-' + id, maxlength: 40, placeholder: 'כתוב רגש משלך' });
+      var own = h('input', { type: 'text', id: 'own-' + id, maxlength: 40, placeholder: 'רגש במילים שלי' });
       var ownBtn = h('button', { type: 'button', class: 'chip', text: 'הוספה' });
       function addOwn() {
         var n = own.value.trim();
@@ -881,7 +926,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       var kids = [picked, bank];
       /* journal 3 used to take the emotion as free text; an entry that has such text keeps showing it */
       if (f.legacyKey && entries.get(id)[f.legacyKey].trim()) {
-        kids.push(h('p', { class: 'hint', text: 'מה שכתבת כאן קודם במילים:' }), textArea(id, f.legacyKey, f.legacyKey + '-' + id, 2, ''));
+        kids.push(h('p', { class: 'hint', text: 'מה שנכתב כאן קודם במילים:' }), textArea(id, f.legacyKey, f.legacyKey + '-' + id, 2, ''));
       }
       var el = field(f.title, f.q, 'own-' + id, kids);
       renderPicked();
@@ -960,7 +1005,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       del.addEventListener('click', function () {
         if (del.dataset.armed !== '1') {
           del.dataset.armed = '1';
-          del.textContent = 'לחץ שוב למחיקה';
+          del.textContent = 'לחיצה נוספת תמחק';
           delTimer = setTimeout(function () { del.dataset.armed = '0'; del.textContent = 'מחיקה'; }, 3500);
           return;
         }
@@ -1397,7 +1442,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
     makePdf(rows, j.cfg).then(function (blob) {
       return dl.save({ filename: j.cfg.pdfName, data: blob });
     }).then(function () { from.say('הקובץ של ' + j.cfg.title + ' נשמר.'); }, function (err) {
-      from.say(err && err.code === 'declined' ? 'השמירה בוטלה.' : 'לא הצלחתי לשמור כאן את ה-PDF. נסה שוב, ואם זה חוזר, כתוב לי ואתקן.');
+      from.say(err && err.code === 'declined' ? 'השמירה בוטלה.' : 'לא הצלחתי לשמור כאן את ה-PDF. אפשר לנסות שוב.');
     }).then(function () { btns.forEach(function (b) { b.disabled = false; }); });
   }
   function openPdfPicker(from) {

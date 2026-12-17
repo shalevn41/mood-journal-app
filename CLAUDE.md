@@ -69,6 +69,8 @@ Journal 5 ("רגעים של נוחות", added December 2026): noticing what in 
 
 An entry is called "רגע". `comfort` is `null` until its slider is first moved. Journal 5 has its own localStorage key `mood-journal-5` and its own IndexedDB database `mood-journal-5`.
 
+Wording for everyone (owner's decision, December 2026): the app must suit any user, so no text may assume the user is a man or a woman. This overrides "same Hebrew texts" above for wording only. Instructions use the neutral plural or a noun ("כאן כותבים", "בוחרים", "לחיצה להחלפה"), never a masculine or feminine imperative ("כתוב", "לחץ", "בחר"). Questions in the first person that need a gendered word get both forms ("כמה אני מאמין/ה"). Emotion-bank adjectives are written with both forms ("עצוב/ה"); `EMOTION_RENAMES` maps the earlier masculine names so entries saved before the change still match their chips. New texts must follow the same rule.
+
 Never put personal entry text into the code, not even as an example or a default. The repository is public, and the owner fills in his own entries on the device.
 
 Screen look switch (added December 2026): a small button in the top row of every screen cycles automatic (follows the phone, the default) → light → dark. It only sets `data-theme` on `<html>` (the colour tokens for both themes are the original ones), saves the choice in localStorage under `mood-journal-theme`, and a tiny script in `<head>` applies it before the page is drawn. The PDF is always light.
