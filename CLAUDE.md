@@ -69,11 +69,13 @@ Journal 5 ("רגעים של נוחות", added December 2026): noticing what in 
 
 An entry is called "רגע". `comfort` is `null` until its slider is first moved. Journal 5 has its own localStorage key `mood-journal-5` and its own IndexedDB database `mood-journal-5`.
 
-Journal 6 ("יומן התקף חרדה", added December 2026) follows the printed anxiety-attack report: date and start time (with a "עכשיו" button), expected or unexpected, triggers, the highest fear on a 0 to 8 scale (0 on the left, as printed), and the worksheet's 13 symptoms. Entry:
+Journal 6 ("יומן התקף חרדה", added December 2026) follows the printed anxiety-attack report: date and start time, expected or unexpected, triggers, the highest fear on a 0 to 8 scale (0 on the left, as printed), and the worksheet's 13 symptoms. Entry:
 
 `{ id, createdAt, updatedAt, startDate: 'YYYY-MM-DD', startTime: 'HH:MM', expected, triggers, fear, symptoms: [] }`
 
-An entry is called "התקף". `expected` is "צפוי", "בלתי צפוי" or empty. `fear` is `null` until marked; 0 is a real answer. Adding an entry does not open the keyboard (`noFocus`). Journal 6 has its own localStorage key `mood-journal-6` and its own IndexedDB database `mood-journal-6`.
+Exact copy (owner's decision, December 2026): the texts of this form are copied from the printed worksheet letter by letter, including "סמן את כל מה חשת", the hyphens and the final period. No added questions, hints, placeholders or buttons inside the form, and no rewording. This overrides the gender-neutral rule below, for journal 6 only. `SYMPTOM_RENAMES` maps three spellings from its first version.
+
+An entry is called "התקף"; its card is headed "דווח על התקף חרדה". `expected` is "צפוי", "בלתי צפוי" or empty. `fear` is `null` until marked; 0 is a real answer. Adding an entry does not open the keyboard (`noFocus`). Journal 6 has its own localStorage key `mood-journal-6` and its own IndexedDB database `mood-journal-6`.
 
 Wording for everyone (owner's decision, December 2026): the app must suit any user, so no text may assume the user is a man or a woman. This overrides "same Hebrew texts" above for wording only. Instructions use the neutral plural or a noun ("כאן כותבים", "בוחרים", "לחיצה להחלפה"), never a masculine or feminine imperative ("כתוב", "לחץ", "בחר"). Questions in the first person that need a gendered word get both forms ("כמה אני מאמין/ה"). Emotion-bank adjectives are written with both forms ("עצוב/ה"); `EMOTION_RENAMES` maps the earlier masculine names so entries saved before the change still match their chips. New texts must follow the same rule.
 

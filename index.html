@@ -265,17 +265,25 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
 .pick.one.unset output { color: var(--muted); }
 .pick.one.unset input[type="range"] { opacity: .55; }
 
-/* Journal 6: date and start time, and the 0-8 fear scale drawn as a row of points like the worksheet (0 on the left) */
-.whenrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 8px 6px; }
-.whenrow label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 120px; min-width: 0; color: var(--muted); font-size: .85rem; }
+/* Journal 6, laid out like its printed worksheet: date and start time, square tick boxes, and the 0-8 line of points (0 on the left) */
+.bare .fbody { border-top: 1px solid var(--line); border-radius: 10px; }
+.whenrow { display: flex; flex-wrap: wrap; gap: 10px; padding: 8px 6px; }
+.whenrow label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 120px; min-width: 0; }
 .whenrow input { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; min-height: 44px; font: inherit; font-size: 16px; padding: 0 10px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
-.whenrow .chip { min-height: 44px; }
-.scale { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); direction: ltr; padding: 10px 2px 8px; }
-.scale button { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; min-height: 64px; padding: 2px 0; background: transparent; color: var(--ink); border: 0; border-radius: 10px; cursor: pointer; }
-.scale b { font-weight: 400; width: min(32px, calc(100% - 3px)); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--chip); font-variant-numeric: tabular-nums; }
-.scale small { font-size: .75rem; line-height: 1.2; color: var(--muted); direction: rtl; white-space: nowrap; }
-.scale button[aria-pressed="true"] b { background: var(--chip-on); color: var(--chip-on-ink); }
-.scale button[aria-pressed="true"] small { color: var(--accent); }
+.ticks { display: flex; flex-direction: column; padding: 4px 6px; }
+.tick { font: inherit; text-align: start; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px; background: transparent; color: var(--ink); border: 0; border-radius: 8px; cursor: pointer; }
+.tick::before { content: ""; flex: none; width: 22px; height: 22px; border: 2px solid var(--teal-ink); border-radius: 3px; background: var(--surface); }
+.tick[aria-pressed="true"]::before { content: "✓"; display: grid; place-items: center; font-size: 16px; line-height: 1; background: var(--chip-on); border-color: var(--chip-on); color: var(--chip-on-ink); }
+.scale { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); direction: ltr; padding: 10px 6px 8px; }
+.scale button { position: relative; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; min-height: 76px; padding: 2px 0; background: transparent; color: var(--teal-ink); border: 0; border-radius: 8px; cursor: pointer; }
+.scale b { font-weight: 400; font-size: 1.1rem; line-height: 24px; }
+.scale i { position: relative; z-index: 1; width: 20px; height: 20px; border: 2px solid var(--teal-ink); border-radius: 50%; background: var(--surface); }
+.scale button::before { content: ""; position: absolute; top: 39px; left: 0; right: 0; height: 2px; background: var(--teal-ink); }
+.scale button:first-child::before { left: 50%; }
+.scale button:last-child::before { right: 50%; }
+.scale small { font-size: .75rem; line-height: 1.2; direction: rtl; white-space: nowrap; }
+.scale button[aria-pressed="true"] { color: var(--accent); }
+.scale button[aria-pressed="true"] i { background: var(--chip-on); border-color: var(--chip-on); }
 
 /* PDF: small window that asks which journal to save */
 .dlg { width: min(420px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 20px; font: inherit; }
@@ -427,12 +435,13 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
   var COMFORT_BODYLANG = ['חיוך', 'קשר עין', 'הנהון', 'תנוחה פתוחה', 'פנים רגועות', 'קול שקט ונעים', 'תנועות רגועות', 'מרחק נעים'];
   var COMFORT_MYBODY = ['נשימה רגועה', 'כתפיים רפויות', 'גוף משוחרר', 'דופק רגיל', 'פנים רפויות', 'חיוך שעלה לבד', 'ידיים רגועות'];
   var COMFORT_MYBEHAVIOR = ['דיברתי בחופשיות', 'שאלתי שאלות', 'צחקתי', 'הסתכלתי בעיניים', 'לא תכננתי מה להגיד', 'שיתפתי דברים', 'לא מיהרתי לסיים'];
-  /* "יומן התקף חרדה": the worksheet's 13 symptoms and its 0-8 fear scale */
-  var ATTACK_SYMPTOMS = ['קשיי נשימה', 'דפיקות לב מהירות', 'תחושת חנק', 'כמו נמלים בגוף', 'רעד / צמרמורת',
+  /* "יומן התקף חרדה": every text is copied from the printed worksheet letter by letter, punctuation included. Do not reword. */
+  var ATTACK_SYMPTOMS = ['קשיי נשימה', 'דפיקות לב מהירות', 'תחושת חנק', 'כמו נמלים בגוף', 'רעד- צמרמורת',
     'בחילות', 'אי נוחות בחזה', 'תחושות של חום וקור', 'זיעה מרובה', 'תחושה של "אי מציאות"',
-    'חוסר שיווי משקל / סחרחורת', 'פחד למות', 'פחד להשתגע / לאבד שליטה'];
+    'חוסר שיווי משקל-סחרחורת', 'פחד למות', 'פחד להשתגע- לאבד שליטה.'];
+  /* the first version of journal 6 spelled these three differently; saved entries still match */
+  var SYMPTOM_RENAMES = { 'רעד / צמרמורת': 'רעד- צמרמורת', 'חוסר שיווי משקל / סחרחורת': 'חוסר שיווי משקל-סחרחורת', 'פחד להשתגע / לאבד שליטה': 'פחד להשתגע- לאבד שליטה.' };
   var FEAR_LABELS = { 0: 'לא היה', 2: 'קל', 4: 'בינוני', 6: 'חזק', 8: 'קיצוני' };
-  function startText(e) { return [e.startDate.split('-').reverse().join('.'), e.startTime].filter(Boolean).join('\n'); }
   function tagPairs(list) { return function () { return list.map(function (t) { return [t, t]; }); }; }
   function tagsAndText(e, tagsKey, key) { return [e[tagsKey].join(' · '), e[key].trim()].filter(Boolean).join('\n'); }
   function emotionsText(e) { return e.emotions.map(function (x) { return x.n + ' · ' + x.v + '%'; }).join('\n'); }
@@ -573,29 +582,30 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       pdfCols: [0.11, 0.15, 0.16, 0.15, 0.15, 0.16, 0.12]
     },
     {
-      id: 'j6', title: 'יומן התקף חרדה', sub: 'מתי זה התחיל, מה דרבן את זה, עוצמת הפחד והסימפטומים.',
+      id: 'j6', title: 'יומן התקף חרדה', sub: 'דווח על התקף חרדה', cardTitle: 'דווח על התקף חרדה',
       lsKey: 'mood-journal-6', db: 'mood-journal-6', store: 'entries', pdfName: 'anxiety-attack-journal.pdf',
       pdfWhenSub: 'מתי נרשם ביומן?', noFocus: true,
       words: { one: 'התקף', many: 'התקפים', single: 'התקף אחד',
         emptyTable: 'עוד אין דיווחים בטבלה. דיווח שנכתב בלשונית "מילוי היומן" יופיע כאן.',
         emptyPdf: 'עוד אין דיווחים לשמירה. אפשר למלא דיווח ואז לנסות שוב.' },
       fields: [
-        { type: 'when', key: 'startDate', timeKey: 'startTime', title: 'תאריך ושעת התחלה', q: 'מתי זה התחיל?' },
-        { type: 'choice', key: 'expected', choiceKey: 'expected', options: ['צפוי', 'בלתי צפוי'], choiceLabel: 'צפוי או בלתי צפוי', title: 'צפוי או בלתי צפוי', q: '' },
-        { type: 'text', key: 'triggers', title: 'גורמים מדרבנים', q: '', rows: 2, ph: 'כאן כותבים מה דרבן את ההתקף' },
-        { type: 'scale', key: 'fear', title: 'מירב הפחד', q: 'מה היה מירב הפחד שחשתי? (0 עד 8)', max: 8, labels: FEAR_LABELS },
-        { type: 'chips', key: 'symptoms', title: 'סימפטומים', q: 'מסמנים כל מה שהורגש, לפחות בדרגה בינונית', items: ATTACK_SYMPTOMS }
+        { type: 'when', key: 'startDate', timeKey: 'startTime', dateLabel: 'תאריך:', timeLabel: 'שעת התחלה:' },
+        { type: 'choice', key: 'expected', choiceKey: 'expected', options: ['צפוי', 'בלתי צפוי'], choiceLabel: 'צפוי / בלתי צפוי' },
+        { type: 'text', key: 'triggers', title: 'גורמים מדרבנים:', q: '', rows: 2, ph: '' },
+        { type: 'scale', key: 'fear', title: 'סמן את מירב הפחד שחשת/ה:', q: '', max: 8, labels: FEAR_LABELS },
+        { type: 'chips', key: 'symptoms', title: 'סימפטומים:', q: 'סמן את כל מה חשת, לפחות בדרגה בינונית', items: ATTACK_SYMPTOMS, renames: SYMPTOM_RENAMES }
       ],
       columns: [
-        { head: 'התחלה', small: 'תאריך ושעה', w: 14, pdf: 'מתי זה התחיל?', cell: startText },
-        { head: 'צפוי / בלתי צפוי', small: '', w: 14, pdf: '', cell: function (e) { return e.expected; } },
-        { head: 'גורמים מדרבנים', small: '', w: 26, pdf: '', cell: function (e) { return e.triggers.trim(); } },
-        { head: 'מירב הפחד', small: '0 עד 8', w: 14, pdf: '0 (לא היה) עד 8 (קיצוני)', cell: function (e) {
+        { head: 'תאריך', small: '', w: 12, pdf: '', cell: function (e) { return e.startDate.split('-').reverse().join('.'); } },
+        { head: 'שעת התחלה', small: '', w: 10, pdf: '', cell: function (e) { return e.startTime; } },
+        { head: 'צפוי / בלתי צפוי', small: '', w: 12, pdf: '', cell: function (e) { return e.expected; } },
+        { head: 'גורמים מדרבנים', small: '', w: 24, pdf: '', cell: function (e) { return e.triggers.trim(); } },
+        { head: 'מירב הפחד', small: '0 - 8', w: 13, pdf: '0 - 8', cell: function (e) {
           return e.fear == null ? '' : e.fear + (FEAR_LABELS[e.fear] ? ' · ' + FEAR_LABELS[e.fear] : '');
         } },
-        { head: 'סימפטומים', small: 'לפחות בדרגה בינונית', w: 32, pdf: 'כל מה שהורגש, לפחות בדרגה בינונית', cell: function (e) { return e.symptoms.join('\n'); } }
+        { head: 'סימפטומים', small: 'לפחות בדרגה בינונית', w: 29, pdf: 'לפחות בדרגה בינונית', cell: function (e) { return e.symptoms.join('\n'); } }
       ],
-      pdfCols: [0.13, 0.12, 0.13, 0.25, 0.13, 0.24]
+      pdfCols: [0.12, 0.11, 0.09, 0.12, 0.2, 0.12, 0.24]
     }
   ];
 
@@ -783,7 +793,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
           if (typeof r[f.timeKey] === 'string') b[f.timeKey] = r[f.timeKey];
         }
         else if (f.type === 'choice') { if (f.options.indexOf(v) >= 0) b[f.key] = v; }
-        else if (f.type === 'chips') { if (Array.isArray(v)) b[f.key] = v.filter(function (x) { return typeof x === 'string'; }); }
+        else if (f.type === 'chips') { if (Array.isArray(v)) b[f.key] = v.filter(function (x) { return typeof x === 'string'; }).map(function (x) { return (f.renames && f.renames[x]) || x; }); }
       });
       return b;
     }
@@ -1052,24 +1062,22 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       return field(f.title, f.q, tid, [sliderBody(id, f, f.sliderKey), textArea(id, f.key, tid, f.rows, f.ph)]);
     }
 
-    /* date and start time; "עכשיו" fills both with one tap */
+    /* a field that has no heading on the worksheet */
+    function bareField(kids) { return h('div', { class: 'field bare' }, h('div', { class: 'fbody' }, kids)); }
     function whenField(id, f) {
-      var did = f.key + '-' + id;
-      function input(type, key, iid) {
-        var el = h('input', { type: type, id: iid });
+      function input(type, key) {
+        var el = h('input', { type: type, id: key + '-' + id });
         el.value = entries.get(id)[key];
         el.addEventListener('change', function () { entries.get(id)[key] = el.value; touch(id); });
         return el;
       }
-      var d = input('date', f.key, did), t = input('time', f.timeKey, f.timeKey + '-' + id);
-      var now = h('button', { type: 'button', class: 'chip', text: 'עכשיו', 'aria-label': 'מילוי התאריך והשעה של עכשיו' });
-      now.addEventListener('click', function () {
-        var n = new Date(), two = function (x) { return ('0' + x).slice(-2); }, e = entries.get(id);
-        e[f.key] = d.value = n.getFullYear() + '-' + two(n.getMonth() + 1) + '-' + two(n.getDate());
-        e[f.timeKey] = t.value = two(n.getHours()) + ':' + two(n.getMinutes());
-        touch(id);
-      });
-      return field(f.title, f.q, did, h('div', { class: 'whenrow' }, h('label', null, 'תאריך', d), h('label', null, 'שעת התחלה', t), now));
+      return bareField(h('div', { class: 'whenrow' }, h('label', null, f.dateLabel, input('date', f.key)), h('label', null, f.timeLabel, input('time', f.timeKey))));
+    }
+    /* the same choices as chips, drawn as the worksheet's square tick boxes */
+    function asTicks(group) {
+      group.className = 'ticks';
+      Array.prototype.forEach.call(group.children, function (b) { b.className = 'tick'; });
+      return group;
     }
     /* one point on a short numbered scale (tap again to clear); 0 is a real answer, null means not marked */
     function scaleField(id, f) {
@@ -1077,7 +1085,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
       var wrap = h('div', { class: 'scale', role: 'group', id: gid, 'aria-label': f.title });
       function paint() { btns.forEach(function (b, i) { b.setAttribute('aria-pressed', String(entries.get(id)[f.key] === i)); }); }
       for (var n = 0; n <= f.max; n++) (function (n) {
-        var b = h('button', { type: 'button', 'aria-label': n + (f.labels[n] ? ', ' + f.labels[n] : '') }, h('b', { text: String(n) }), f.labels[n] ? h('small', { text: f.labels[n] }) : null);
+        var b = h('button', { type: 'button', 'aria-label': n + (f.labels[n] ? ', ' + f.labels[n] : '') }, h('b', { text: String(n) }), h('i'), f.labels[n] ? h('small', { text: f.labels[n] }) : null);
         b.addEventListener('click', function () {
           var e = entries.get(id);
           e[f.key] = e[f.key] === n ? null : n;
@@ -1108,7 +1116,7 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         removeEntry(id);
       });
       card.append(h('div', { class: 'card-head' },
-        h('h2', null, W.one + ' ', h('span', { class: 'n', text: '1' })),
+        h('h2', null, (cfg.cardTitle || W.one) + ' ', h('span', { class: 'n', text: '1' })),
         h('span', { class: 'when', text: whenShort(e.createdAt) }), del));
 
       FIELDS.forEach(function (f) {
@@ -1121,9 +1129,9 @@ td.none { text-align: center; color: var(--muted); padding: 24px 14px; }
         else if (f.type === 'slider') card.append(sliderField(id, f));
         else if (f.type === 'sliderText') card.append(sliderTextField(id, f));
         else if (f.type === 'when') card.append(whenField(id, f));
-        else if (f.type === 'choice') card.append(field(f.title, f.q, tid, choiceGroup(id, f)));
+        else if (f.type === 'choice') card.append(bareField(asTicks(choiceGroup(id, f))));
         else if (f.type === 'scale') card.append(scaleField(id, f));
-        else if (f.type === 'chips') card.append(field(f.title, f.q, tid, chipGroup(id, f.key, tagPairs(f.items)(), f.title)));
+        else if (f.type === 'chips') card.append(field(f.title, f.q, tid, asTicks(chipGroup(id, f.key, tagPairs(f.items)(), f.title))));
       });
       return card;
     }
