@@ -112,6 +112,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- the shelf ---------- */
 .shelf { flex-direction: column; min-width: 0; margin-inline: -22px; padding-inline: 22px; overflow: hidden; padding-bottom: max(36px, env(safe-area-inset-bottom, 0px)); }
+.shelf .bar { position: relative; z-index: 1; }
 .shelf-head { position: relative; padding: 34px 0 32px; }
 .shelf-head h1 { position: relative; width: 200px; font-family: var(--font-display); font-weight: 700; font-size: 84px; line-height: .86; color: var(--head); }
 .shelf-head .rule { display: block; position: relative; width: 150px; height: 12px; margin-top: 8px; color: var(--head); }
@@ -219,8 +220,16 @@ details.bank[open] summary::after { transform: translateY(4px) rotate(-135deg); 
 @media (prefers-color-scheme: light) {
   :root[data-theme="auto"] .tick[aria-pressed="true"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l5 5L19.500 7'/%3E%3C/svg%3E"); }
 }
-.fearmoon { display: grid; place-items: center; }
-.fearmoon .moon { width: 210px; height: 210px; }
+.fearmoon, .slidermoon { display: grid; place-items: center; }
+/* the moon takes the room that the step leaves it: large alone, smaller above a text box, small beside each emotion */
+:root { --room: 100vh; }
+@supports (height: 100svh) { :root { --room: 100svh; } }
+.fearmoon .moon, .slidermoon .moon { width: clamp(84px, calc(var(--room) - 560px), 220px); height: auto; }
+.slidermoon.small .moon { width: clamp(84px, calc(var(--room) - 640px), 160px); }
+.moonpick { grid-template-columns: 88px 1fr auto auto; padding-inline-start: 8px; }
+.moonpick .moon { grid-row: 1 / 3; width: 88px; height: 88px; }
+.pick.moonpick input[type="range"] { grid-column: 2 / -1; }
+@media (max-width: 360px) { .moonpick { grid-template-columns: 70px 1fr auto auto; } .moonpick .moon { width: 70px; height: 70px; } }
 .scale { direction: ltr; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); }
 .scale button { position: relative; height: 100px; padding: 0; background: none; border: 0; }
 .scale b { position: absolute; top: 0; left: 0; right: 0; font-family: var(--font-display); font-weight: 700; font-size: 31px; line-height: 28px; }
@@ -286,6 +295,7 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
 .dlg::backdrop { background: rgba(10, 18, 36, .6); }
 .dlg h2 { font-family: var(--font-display); font-weight: 700; font-size: 36px; line-height: 1; color: var(--head); }
 .dlg-sub { margin: 8px 0 16px; color: var(--muted); }
+.dlg-sub:empty { margin: 16px 0 0; }
 .dlg-list { display: flex; flex-direction: column; gap: 8px; }
 .dlg-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; padding: 8px 18px; text-align: start; background: var(--surface); border: 2px solid transparent; border-radius: 20px; }
 .dlg-opt b { font-weight: 400; }
@@ -323,7 +333,7 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 <dialog id="pdfPick" class="dlg" aria-labelledby="pdfPick-title">
   <h2 id="pdfPick-title">איזה יומן לשמור כקובץ PDF?</h2>
-  <p class="dlg-sub">כל יומן נשמר כקובץ נפרד.</p>
+  <p class="dlg-sub" id="pdfPick-sub">כל יומן נשמר כקובץ נפרד.</p>
   <div id="pdfPick-list" class="dlg-list"></div>
   <button type="button" class="dlg-cancel" id="pdfPick-cancel">ביטול</button>
 </dialog>
@@ -958,6 +968,7 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
 
     function emotionField(id, f) {
       var picked = h('div', { class: 'picked' });
+      var moons = {}; /* one small moon per chosen emotion, kept while the list is redrawn */
       var bankChips = new Map();
       function toggleEmotion(n) {
         var arr = entries.get(id)[f.key];
@@ -972,19 +983,22 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
         if (!cur[f.key].length) {
           picked.append(h('p', { class: 'hint', text: 'עוד לא נבחר רגש. בוחרים רגש מבנק הרגשות שמתחת.' }));
         }
+        Object.keys(moons).forEach(function (n) { if (!cur[f.key].some(function (x) { return x.n === n; })) delete moons[n]; });
         cur[f.key].forEach(function (em) {
+          var moon = moons[em.n] || (moons[em.n] = window.Moon ? window.Moon.create({ phase: em.v / 100, from: 0, size: 176 }) : null);
           var out = h('output', { text: em.v + '%' });
           var sl = h('input', { type: 'range', min: 0, max: 100, step: 5, value: em.v, dir: 'ltr', 'aria-label': 'עוצמה של ' + em.n });
           setFill(sl);
           sl.addEventListener('input', function () {
             em.v = Number(sl.value);
+            if (moon) moon.to(em.v / 100);
             out.textContent = sl.value + '%';
             setFill(sl);
             touch(id);
           });
           var x = h('button', { type: 'button', class: 'x', 'aria-label': 'הסר ' + em.n, text: '×' });
           x.addEventListener('click', function () { toggleEmotion(em.n); });
-          picked.append(h('div', { class: 'pick' }, h('span', { class: 'pname', text: em.n }), out, x, sl));
+          picked.append(h('div', { class: 'pick moonpick' }, moon ? moon.el : null, h('span', { class: 'pname', text: em.n }), out, x, sl));
         });
         bankChips.forEach(function (b, n) {
           b.setAttribute('aria-pressed', String(cur[f.key].some(function (x) { return x.n === n; })));
@@ -1053,6 +1067,7 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
       var x = h('button', { type: 'button', class: 'x', 'aria-label': 'ניקוי ' + f.name, text: '×' });
       var hint = h('p', { class: 'hint', text: f.hint });
       var row = h('div', { class: 'pick one' }, h('span', { class: 'pname', text: f.name }), out, x, sl);
+      var moon = window.Moon ? window.Moon.create({ phase: (e[key] || 0) / 100, size: 320 }) : null;
       function paint() {
         var v = entries.get(id)[key];
         var unset = v == null;
@@ -1060,6 +1075,7 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
         x.hidden = unset;
         hint.hidden = !unset;
         out.textContent = unset ? '—' : v + '%';
+        if (moon) moon.to((v || 0) / 100);
         setFill(sl);
       }
       function set() {
@@ -1077,7 +1093,7 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
         touch(id);
       });
       paint();
-      return h('div', { class: 'picked' }, hint, row);
+      return h('div', { class: 'picked' }, moon ? h('div', { class: 'slidermoon' + (f.type === 'sliderText' ? ' small' : '') }, moon.el) : null, hint, row);
     }
     function sliderField(id, f) { return field(f.title, f.q, f.key + '-' + id, sliderBody(id, f, f.key)); }
     /* a 0-100 slider and a text box; either one, or both, can be filled */
@@ -1257,6 +1273,7 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
       viewDone.append(title, h('p', { text: special ? 'הוא מופיע עכשיו בתצוגת הטבלה' : 'כל מה שנכתב נשמר אוטומטית ונשאר גם אחרי סגירת הדף.' }),
         h('div', { class: 'done-btns' },
           h('button', { type: 'button', class: 'main', text: 'חזרה ליומנים', onclick: function () { goShelf(); } }),
+          h('button', { type: 'button', class: 'side', text: '+ הוספת ' + W.one, onclick: function () { finished = false; showTab('fill'); window.scrollTo(0, 0); } }),
           h('button', { type: 'button', class: 'side', text: 'תצוגת טבלה', onclick: function () { showTab('table'); } })));
       begin();
       finished = true;
@@ -1436,11 +1453,11 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
     var api = {
       cfg: cfg, root: root, titleEl: titleEl, flushAll: flushAll, say: say, rows: tableRows, onchange: null,
       count: function () { var n = 0; entries.forEach(function (e) { if (hasContent(e)) n++; }); return n; },
-      show: function () {
+      show: function (tab) {
         root.style.display = 'contents';
         document.title = cfg.title;
         begin();
-        showTab('fill');
+        showTab(tab || 'fill');
       },
       hide: function () { root.style.display = 'none'; viewDone.replaceChildren(); },
       enablePdf: function () { pdfBtn.hidden = false; },
@@ -1456,7 +1473,8 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
 
   /* PDF-BEGIN */
   /* The PDF is drawn on canvas pages so the browser itself lays out the Hebrew right to left with the page fonts and colours, then each page is embedded as an image in a landscape A4 PDF. */
-  var PAL = { ink: '#212536', muted: '#586078', line: '#c3c8dc', accent: '#a3317f', teal: '#cfe8f0', tealInk: '#134e66', zebra: '#f4f5fb', lilac: '#8b5fb0' };
+  /* the moon look on paper: a night-blue top with the moon, and light rows that stay easy to read and to print */
+  var PAL = { paper: '#f4f7fd', row: '#ffffff', zebra: '#e6edf9', ink: '#1c2e52', muted: '#46598a', line: '#b9c7e4', accent: '#8a4516', night: '#22365c', star: '#ffd3b0', soft: '#c6d3ec', link: '#6c84b8' };
 
   function loadFonts() {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
@@ -1482,8 +1500,10 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
         var cv = document.createElement('canvas');
         cv.width = PW; cv.height = PH;
         ctx = cv.getContext('2d');
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = PAL.paper;
         ctx.fillRect(0, 0, PW, PH);
+        ctx.fillStyle = PAL.night;
+        ctx.fillRect(0, 0, PW, 28);
         ctx.direction = 'rtl';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'alphabetic';
@@ -1526,15 +1546,33 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
       var NH = Math.max.apply(null, headLines.map(function (l) { return l.length; }));
       var HEAD_H = 24 + 40 * NH + Math.max.apply(null, subLines.map(function (l) { return l.length; })) * 30 + 14;
 
+      /* a small constellation between the moon and the title */
+      function drawStars() {
+        var pts = [[560, 86], [672, 150], [790, 92], [905, 168], [1015, 110]];
+        ctx.strokeStyle = PAL.link;
+        ctx.lineWidth = 3;
+        for (var i = 1; i < pts.length; i++) {
+          var a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L * 32, dy = (b[1] - a[1]) / L * 32;
+          ctx.beginPath(); ctx.moveTo(a[0] + dx, a[1] + dy); ctx.lineTo(b[0] - dx, b[1] - dy); ctx.stroke();
+        }
+        ctx.fillStyle = PAL.star;
+        pts.forEach(function (p) {
+          ctx.save();
+          ctx.translate(p[0] - 21, p[1] - 21);
+          ctx.scale(1.75, 1.75);
+          ctx.fill(new Path2D(STAR));
+          ctx.restore();
+        });
+      }
       function drawHeader() {
-        ctx.fillStyle = PAL.teal;
+        ctx.fillStyle = PAL.night;
         ctx.fillRect(M, y, TW, HEAD_H);
         ctx.strokeStyle = PAL.line;
         ctx.lineWidth = 2;
         ctx.strokeRect(M, y, TW, HEAD_H);
         for (var i = 1; i < NC; i++) { ctx.beginPath(); ctx.moveTo(colR[i], y); ctx.lineTo(colR[i], y + HEAD_H); ctx.stroke(); }
         for (var j = 0; j < NC; j++) {
-          ctx.fillStyle = PAL.tealInk;
+          ctx.fillStyle = PAL.star;
           ctx.font = '32px ' + FB;
           headLines[j].forEach(function (ln, k) { ctx.fillText(ln, colR[j] - PADX, y + 24 + 32 + k * 40); });
           ctx.font = '22px ' + FB;
@@ -1544,19 +1582,31 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
       }
 
       /* title */
-      ctx.fillStyle = PAL.accent;
-      ctx.font = '700 120px ' + FD;
+      var TOP = 330;
+      ctx.fillStyle = PAL.night;
+      ctx.fillRect(0, 0, PW, TOP);
+      if (window.Moon) ctx.drawImage(window.Moon.create({ phase: 0.8, size: 400, still: true }).el, M - 60, -35);
+      ctx.fillStyle = PAL.star;
+      ctx.font = '700 160px ' + FD;
       var title = cfg.title;
-      ctx.fillText(title, PW - M, y + 110);
-      var tw = ctx.measureText(title).width;
-      ctx.fillRect(PW - M - tw, y + 128, tw, 5);
+      if (PW - M - ctx.measureText(title).width > 1090) drawStars(); /* a long title takes their place */
+      ctx.fillStyle = PAL.star;
+      ctx.fillText(title, PW - M, 196);
+      var tw = Math.min(420, ctx.measureText(title).width);
+      ctx.strokeStyle = PAL.star;
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(PW - M - 4, 240);
+      ctx.bezierCurveTo(PW - M - tw * 0.3, 232, PW - M - tw * 0.6, 250, PW - M - tw, 243);
+      ctx.stroke();
       ctx.save();
       ctx.textAlign = 'left';
-      ctx.fillStyle = PAL.muted;
+      ctx.fillStyle = PAL.soft;
       ctx.font = '26px ' + FB;
-      ctx.fillText('הופק: ' + new Date().toLocaleDateString('he-IL'), M, y + 110);
+      ctx.fillText('הופק: ' + new Date().toLocaleDateString('he-IL'), M + 370, 292);
       ctx.restore();
-      y += 190;
+      y = TOP + 44;
 
       drawHeader();
 
@@ -1573,7 +1623,8 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
           if (k < 1) { newPage(); drawHeader(); continue; }
           var take = Math.min(k, n - idx);
           var hgt = take * LH + 2 * PADY;
-          if (ri % 2 === 1) { ctx.fillStyle = PAL.zebra; ctx.fillRect(M, y, TW, hgt); }
+          ctx.fillStyle = ri % 2 === 1 ? PAL.zebra : PAL.row;
+          ctx.fillRect(M, y, TW, hgt);
           ctx.strokeStyle = PAL.line;
           ctx.lineWidth = 2;
           ctx.strokeRect(M, y, TW, hgt);
@@ -1582,7 +1633,9 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
           for (var c = 0; c < NC; c++) {
             for (var j = 0; j < take; j++) {
               var ln = cells[c][idx + j];
-              ctx.fillStyle = (c === 0 && idx + j === 0) ? PAL.accent : PAL.ink;
+              var isName = c === 0 && idx + j === 0;
+              ctx.fillStyle = isName ? PAL.accent : PAL.ink;
+              ctx.font = isName ? '700 46px ' + FD : '30px ' + FB;
               if (ln) ctx.fillText(ln, colR[c] - PADX, y + PADY + j * LH + LH - 14);
             }
           }
@@ -1641,7 +1694,8 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
   var journals = JOURNALS.map(Journal);
   var byId = {};
   journals.forEach(function (j) { byId[j.cfg.id] = j; $('journals').append(j.root); });
-  $('shelf').prepend(h('div', { class: 'bar' }, themeButton()));
+  $('shelf').prepend(h('div', { class: 'bar' }, themeButton(),
+    h('button', { type: 'button', class: 'theme', onclick: function () { openPicker('איזה יומן לראות בטבלה?', '', null, function (j) { openJournal(j.cfg.id, true, 'table'); }); } }, 'תצוגת טבלה')));
 
   /* PDF: the person picks which journal to save; each journal becomes its own file */
   var pickFrom = null;
@@ -1660,6 +1714,12 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
   function openPdfPicker(from) {
     if (!dl) return;
     pickFrom = from;
+    openPicker('איזה יומן לשמור כקובץ PDF?', 'כל יומן נשמר כקובץ נפרד.', from, function (j) { savePdf(j, pickFrom); });
+  }
+  /* the window that asks which journal: for the PDF, and for the table from the shelf */
+  function openPicker(title, sub, from, onPick) {
+    $('pdfPick-title').textContent = title;
+    $('pdfPick-sub').textContent = sub;
     var dlg = $('pdfPick');
     var list = $('pdfPick-list');
     list.replaceChildren();
@@ -1667,7 +1727,7 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
       var n = j.count();
       var b = h('button', { type: 'button', class: 'dlg-opt', 'aria-current': j === from ? 'true' : null },
         h('b', { text: j.cfg.title }), h('small', { text: countText(n, j.cfg) }));
-      b.addEventListener('click', function () { dlg.close(); savePdf(j, pickFrom); });
+      b.addEventListener('click', function () { dlg.close(); onPick(j); });
       list.append(b);
     });
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
@@ -1721,12 +1781,12 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
     c.title.style.viewTransitionName = on === 'card' ? 'jtitle' : '';
     j.titleEl.style.viewTransitionName = on === 'page' ? 'jtitle' : '';
   }
-  function render(id) {
+  function render(id, tab) {
     current = id;
     journals.forEach(function (j) { if (j.cfg.id !== id) j.hide(); });
     if (id) {
       $('shelf').style.display = 'none';
-      byId[id].show();
+      byId[id].show(tab);
     } else {
       $('app').classList.remove('wide');
       $('shelf').style.display = 'flex';
@@ -1738,10 +1798,10 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
     window.scrollTo(0, 0);
   }
   /* The journal's name glides from the shelf into the journal (and back) with the browser's own view transitions; without them the page fades in. */
-  function move(id, j, dir) {
-    if (reduced()) { render(id); return; }
+  function move(id, j, dir, tab) {
+    if (reduced()) { render(id, tab); return; }
     if (!document.startViewTransition) {
-      render(id);
+      render(id, tab);
       var app = $('app');
       app.classList.remove('enter');
       void app.offsetWidth;
@@ -1749,13 +1809,13 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
       return;
     }
     names(j, dir === 'in' ? 'card' : 'page');
-    var t = document.startViewTransition(function () { names(j, dir === 'in' ? 'page' : 'card'); render(id); });
+    var t = document.startViewTransition(function () { names(j, dir === 'in' ? 'page' : 'card'); render(id, tab); });
     t.finished.then(function () { names(j, null); }, function () { names(j, null); });
   }
-  function openJournal(id, push) {
+  function openJournal(id, push, tab) {
     if (current === id) return;
     if (push) history.pushState({ v: id }, '');
-    move(id, byId[id], 'in');
+    move(id, byId[id], 'in', tab);
   }
   function goShelf() {
     if (current === null) return;

@@ -12,11 +12,15 @@ Look: night-blue ground, peach light, Amatic SC for titles and numbers, Varela R
 
 Filling: one field per step (`steps` in a journal definition groups fields differently, as in journal 6), with "הקודם", "הבא", "סיום". A journal with one field has no steps and keeps its "+ הוספת" button. Opening a journal starts a new entry at step 1, or continues the entry that was started and not finished. That entry's id and step are kept in localStorage under `<lsKey>-open`, never inside the entry. Tapping an entry in the table opens it for editing or deleting. The closing screen appears only after the entry is really stored: "הדיווח נשמר" in journal 6, "הכול נשמר" in the others. An empty form is never saved. A new entry is dated by its first answer.
 
-The PDF keeps its original colours and layout on white.
+Every number on a scale or in percent has a moon that fills with it (owner's request, December 2026): large when the slider is alone in its step, smaller above a text box, small beside each chosen emotion. Moving the number also gives the moon a small turn.
+
+The closing screen offers three ways on: "חזרה ליומנים", "+ הוספת ..." (another entry in the same journal) and "תצוגת טבלה". The shelf has a "תצוגת טבלה" button too; it asks which journal, then opens that journal's table.
+
+The PDF wears the same look (December 2026): night-blue top with the moon and a small constellation, night-blue column heads, and light rows so it stays easy to read and to print. Its texts, columns and page layout are the original ones.
 
 ## The rule for everything else
 
-Same fonts, same Hebrew texts, same RTL direction, same emotion bank, same data, same PDF output as before.
+Same fonts, same Hebrew texts, same RTL direction, same emotion bank, same data, same PDF columns and texts as before.
 
 Do not redesign, "improve", rename, reorder or restyle anything. If you think something should change, ask the owner first and wait for the answer. Silent changes are the main way this project can fail.
 
@@ -106,7 +110,7 @@ The owner reads Hebrew natively. Talk to him in Hebrew, and make every Hebrew re
 1. Run the app in a browser and take screenshots at phone width (about 400 px) in light and dark mode.
 2. Compare the texts with the journal definitions on `main` before the change. They must match word for word. Entries saved with the previous version must open unchanged.
 3. Fill one event with an emotion, a body sensation and a behaviour, reload, and confirm nothing was lost.
-4. Save a PDF with two events and check it: Hebrew reads right to left, colours match, each event has its date and time, the emotion bank is NOT in the PDF.
+4. Save a PDF with two events and check it: Hebrew reads right to left, the look matches the app, each event has its date and time, the emotion bank is NOT in the PDF.
 
 ## Privacy and safety (this is mental-health data)
 

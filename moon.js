@@ -1,6 +1,7 @@
 /* The moon: a small lit sphere with seas and craters, drawn on a canvas. It turns slowly between twinkling stars,
    and its light moves gently to the phase it is given (0 = dark, 1 = full).
-   window.Moon.create({ phase, from, size, slow }) returns { el, to(phase) }.
+   A new phase also gives it a little push, so it turns while a number is being filled in.
+   window.Moon.create({ phase, from, size, slow }) returns { el, to(phase) }; { still: true } gives one drawing, for the PDF.
    Only moons that are on the screen are drawn, and with "reduce motion" on they stand still. */
 (function () {
   'use strict';
@@ -65,10 +66,10 @@
       var an = x * 2.4 + 0.5, dist = N * (0.43 + 0.06 * ((x * 7) % 5) / 4);
       stars.push([N / 2 + Math.cos(an) * dist, N / 2 + Math.sin(an) * dist, (0.7 + (x % 3) * 0.55) * N / 300, x * 1.7]);
     }
-    var cur = opts.from == null || still.matches ? opts.phase : opts.from, goal = opts.phase, drawnAs = '';
+    var cur = opts.from == null || still.matches ? opts.phase : opts.from, goal = opts.phase, drawnAs = '', spin = 0, spinGoal = 0;
 
     function draw(t) {
-      var light = isLight(), a = Math.PI * cur, lx = Math.sin(a), lz = -Math.cos(a), turn = (t * 0.0045) % TW;
+      var light = !opts.still && isLight(), a = Math.PI * cur, lx = Math.sin(a), lz = -Math.cos(a), turn = (((t * 0.0045 + spin) % TW) + TW) % TW;
       var D = img.data, H = tex.H, A = tex.A, dark = light ? [150, 170, 208] : [66, 92, 146];
       D.fill(0);
       for (var i = 0; i < points.length; i++) {
@@ -110,13 +111,15 @@
         }
         var left = goal - cur;
         cur = Math.abs(left) < 0.001 ? goal : cur + left * (1 - Math.exp(-dt / (opts.slow || 420)));
+        spin += (spinGoal - spin) * (1 - Math.exp(-dt / 520));
         draw(t);
       }
     };
     draw(0);
+    if (opts.still) return { el: el };
     moons.push(m);
     start();
-    return { el: el, to: function (phase) { goal = phase; start(); } };
+    return { el: el, to: function (phase) { spinGoal += (phase - goal) * TW * 0.45; goal = phase; start(); } };
   }
 
   function start() { if (!running) { running = true; last = 0; requestAnimationFrame(loop); } }
