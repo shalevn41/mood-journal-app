@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'www');
-const FILES = ['index.html', 'storage.js', 'save-file.js', 'sw.js', 'manifest.webmanifest'];
+const FILES = ['index.html', 'storage.js', 'save-file.js', 'moon.js', 'sw.js', 'manifest.webmanifest'];
 const DIRS = ['fonts', 'icons'];
 
 fs.rmSync(OUT, { recursive: true, force: true });

@@ -4,5 +4,10 @@
   "webDir": "www",
   "ios": {
     "contentInset": "always"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
   }
 }

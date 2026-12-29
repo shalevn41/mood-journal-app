@@ -4,9 +4,19 @@
 
 A Hebrew, right-to-left mood journal (a CBT-style thought record). The owner built a working version as a single web page. That page is the source of truth and lives at `reference/original-artifact.html`. This project turns it into a real phone app.
 
-## The one rule that overrides everything
+## The approved design: "moon" (December 2026)
 
-The app must look and behave EXACTLY like `reference/original-artifact.html`. Same layout, same colours, same fonts, same Hebrew texts, same RTL direction, same light and dark themes, same cards, same emotion bank, same sliders, same table view, same PDF output.
+The owner and his psychologist approved a new design, filled one step at a time. It replaces the look and layout of `reference/original-artifact.html`. The texts, the data model, the saving and the PDF did not change and must stay as they are.
+
+Look: night-blue ground, peach light, Amatic SC for titles and numbers, Varela Round for text (both bundled). Dark is the default; the look switch cycles dark, light, automatic, and "auto" is stored explicitly. The shelf is a constellation: every journal is a star, joined by a thin line. `moon.js` draws the turning, lit moon (shelf, fear scale, closing screen). It draws only while a moon is on the screen, and stands still when reduced motion is requested. The moon keeps one size and only fills with light, so that high fear is never shown as something growing.
+
+Filling: one field per step (`steps` in a journal definition groups fields differently, as in journal 6), with "הקודם", "הבא", "סיום". A journal with one field has no steps and keeps its "+ הוספת" button. Opening a journal starts a new entry at step 1, or continues the entry that was started and not finished. That entry's id and step are kept in localStorage under `<lsKey>-open`, never inside the entry. Tapping an entry in the table opens it for editing or deleting. The closing screen appears only after the entry is really stored: "הדיווח נשמר" in journal 6, "הכול נשמר" in the others. An empty form is never saved. A new entry is dated by its first answer.
+
+The PDF keeps its original colours and layout on white.
+
+## The rule for everything else
+
+Same fonts, same Hebrew texts, same RTL direction, same emotion bank, same data, same PDF output as before.
 
 Do not redesign, "improve", rename, reorder or restyle anything. If you think something should change, ask the owner first and wait for the answer. Silent changes are the main way this project can fail.
 
@@ -49,7 +59,7 @@ Journal 2 ("יומן מצב רוח 2") follows the order the owner wrote on the 
 
 `belief` is `null` until the slider is first moved. Journal 2 keeps its own localStorage key `mood-journal-2` and its own IndexedDB database `mood-journal-2`, so it never touches journal 1's data.
 
-The shelf ("היומנים שלי") lists the journals. Tapping a card grows it into the journal (view transition, fade fallback, no motion when reduced motion is requested). The app always opens on the shelf (returning from the background keeps the current screen). Saving a PDF asks which journal to save, and each journal is saved as its own file; never combine journals in one PDF. Do not add the worksheet's college logo, college name or course name.
+The shelf ("היומנים שלי") lists the journals. Tapping a journal glides its name into the journal (view transition, fade fallback, no motion when reduced motion is requested). The app always opens on the shelf (returning from the background keeps the current screen). Saving a PDF asks which journal to save, and each journal is saved as its own file; never combine journals in one PDF. Do not add the worksheet's college logo, college name or course name.
 
 Journal 3 ("מעקב שבועי: ״חייב / מוכרח / צריך״", added December 2026) has seven questions, worded as the owner set them. Question 4 uses the emotion bank with intensity sliders, question 6 is "האם ההרגשה שלי השתפרה לאחר הניסוח החדש?", and question 7 ("כמה אני מאמין לניסוח החדש?") has a slider and a text box. Entry:
 
@@ -75,13 +85,13 @@ Journal 6 ("יומן התקף חרדה", added December 2026) follows the printe
 
 Exact copy (owner's decision, December 2026): the texts of this form are copied from the printed worksheet letter by letter, including "סמן את כל מה חשת", the hyphens and the final period. No added questions, hints, placeholders or buttons inside the form, and no rewording. This overrides the gender-neutral rule below, for journal 6 only. `SYMPTOM_RENAMES` maps three spellings from its first version.
 
-An entry is called "התקף"; its card is headed "דווח על התקף חרדה". `expected` is "צפוי", "בלתי צפוי" or empty. `fear` is `null` until marked; 0 is a real answer. Adding an entry does not open the keyboard (`noFocus`). Journal 6 has its own localStorage key `mood-journal-6` and its own IndexedDB database `mood-journal-6`.
+An entry is called "התקף"; its card is headed "דווח על התקף חרדה". `expected` is "צפוי", "בלתי צפוי" or empty. `fear` is `null` until marked; 0 is a real answer. The keyboard never opens by itself. Journal 6 has its own localStorage key `mood-journal-6` and its own IndexedDB database `mood-journal-6`.
 
 Wording for everyone (owner's decision, December 2026): the app must suit any user, so no text may assume the user is a man or a woman. This overrides "same Hebrew texts" above for wording only. Instructions use the neutral plural or a noun ("כאן כותבים", "בוחרים", "לחיצה להחלפה"), never a masculine or feminine imperative ("כתוב", "לחץ", "בחר"). Questions in the first person that need a gendered word get both forms ("כמה אני מאמין/ה"). Emotion-bank adjectives are written with both forms ("עצוב/ה"); `EMOTION_RENAMES` maps the earlier masculine names so entries saved before the change still match their chips. New texts must follow the same rule.
 
 Never put personal entry text into the code, not even as an example or a default. The repository is public, and the owner fills in his own entries on the device.
 
-Screen look switch (added December 2026): a small button in the top row of every screen cycles automatic (follows the phone, the default) → light → dark. It only sets `data-theme` on `<html>` (the colour tokens for both themes are the original ones), saves the choice in localStorage under `mood-journal-theme`, and a tiny script in `<head>` applies it before the page is drawn. The PDF is always light.
+Screen look switch (added December 2026): a small button in the top row of every screen cycles dark (the default) → light → automatic (follows the phone). It only sets `data-theme` on `<html>`, saves the choice in localStorage under `mood-journal-theme`, and a tiny script in `<head>` applies it before the page is drawn. The PDF is always light.
 
 ## Technical choices
 
@@ -94,7 +104,7 @@ The owner reads Hebrew natively. Talk to him in Hebrew, and make every Hebrew re
 ## Verification (do this after every stage)
 
 1. Run the app in a browser and take screenshots at phone width (about 400 px) in light and dark mode.
-2. Compare them against screenshots of `reference/original-artifact.html` rendered the same way. They must match.
+2. Compare the texts with the journal definitions on `main` before the change. They must match word for word. Entries saved with the previous version must open unchanged.
 3. Fill one event with an emotion, a body sensation and a behaviour, reload, and confirm nothing was lost.
 4. Save a PDF with two events and check it: Hebrew reads right to left, colours match, each event has its date and time, the emotion bank is NOT in the PDF.
 

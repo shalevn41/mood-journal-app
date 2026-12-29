@@ -1,13 +1,14 @@
 /* Keeps a copy of every app file on the device so the journal opens without internet.
    Bump VERSION whenever any file below changes: the next visit installs the new copy and drops the old one.
    Only the app's own files are cached; journal entries live in IndexedDB and never pass through here. */
-var VERSION = 'v12';
+var VERSION = 'v13';
 var CACHE = 'mood-journal-1-' + VERSION;
 var FILES = [
   './',
   'index.html',
   'storage.js',
   'save-file.js',
+  'moon.js',
   'manifest.webmanifest',
   'fonts/fonts.css',
   'fonts/amatic-sc-cyrillic.woff2',
