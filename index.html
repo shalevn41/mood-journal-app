@@ -274,6 +274,7 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
   td { display: block; padding: 11px 0; border-top: 1px solid var(--line); line-height: 1.5; }
   td.meta { padding: 0; border-top: 0; }
   td.empty { display: none; }
+  td.row-del { display: flex; justify-content: flex-end; padding: 12px 0 8px; }
   td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 3px; font-size: .9rem; color: var(--muted); }
   td.none { padding: 14px 0; border-top: 0; color: var(--muted); }
 }
@@ -284,6 +285,8 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
   th small { display: block; margin-top: 2px; font-size: .82rem; color: var(--muted); }
   td { padding: 14px; vertical-align: top; line-height: 1.6; border-top: 1px solid var(--line); }
   td.meta { display: none; }
+  td.row-del { width: 130px; }
+  thead td.row-del { border-top: 0; }
   td.empty .cell, td.none { color: var(--muted); }
   tbody tr.click { cursor: pointer; }
   tbody tr.click:hover td { background: var(--bg); }
@@ -759,7 +762,7 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
     var table = h('table', null,
       h('thead', null, h('tr', null, cfg.columns.map(function (c) {
         return h('th', { scope: 'col', style: 'width:' + c.w + '%' }, c.head, c.small ? h('small', { text: c.small }) : null);
-      }))), tbody);
+      }), h('td', { class: 'row-del' }))), tbody);
     var viewTable = h('section', { id: P + 'view-table', role: 'tabpanel', 'aria-labelledby': P + 'tab-table', class: 'tview', hidden: true },
       h('div', { class: 'tools' }, copyBtn, pdfBtn), msgEl, fallbackBox, h('div', { class: 'tablewrap' }, table));
     var noteEl = h('p', { class: 'note' });
@@ -1159,22 +1162,31 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
       if (f.type === 'chips') return field(f.title, f.q, tid, asTicks(chipGroup(id, f.key, tagPairs(f.items)(), f.title)));
     }
 
+    /* deleting always takes two taps: the first one only asks */
+    function deleteButton(onDelete, label) {
+      var del = h('button', { type: 'button', class: 'del', text: 'מחיקה', 'aria-label': label ? 'מחיקה: ' + label : null });
+      var timer = null;
+      del.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        clearTimeout(timer);
+        if (del.dataset.armed === '1') { onDelete(); return; }
+        del.dataset.armed = '1';
+        del.textContent = 'לחיצה נוספת תמחק';
+        if (label) del.setAttribute('aria-label', 'לחיצה נוספת תמחק: ' + label);
+        timer = setTimeout(function () {
+          del.dataset.armed = '0';
+          del.textContent = 'מחיקה';
+          if (label) del.setAttribute('aria-label', 'מחיקה: ' + label);
+        }, 3500);
+      });
+      return del;
+    }
+
     function buildCard(id) {
       var e = entries.get(id);
       var card = h('article', { class: 'card', 'data-id': id });
 
-      var del = h('button', { type: 'button', class: 'del', text: 'מחיקה' });
-      var delTimer = null;
-      del.addEventListener('click', function () {
-        if (del.dataset.armed !== '1') {
-          del.dataset.armed = '1';
-          del.textContent = 'לחיצה נוספת תמחק';
-          delTimer = setTimeout(function () { del.dataset.armed = '0'; del.textContent = 'מחיקה'; }, 3500);
-          return;
-        }
-        clearTimeout(delTimer);
-        removeEntry(id);
-      });
+      var del = deleteButton(function () { removeEntry(id); });
       card.append(h('div', { class: 'card-head' },
         h('h2', null, W.one + ' ', h('span', { class: 'n', text: String(numberOf(id)) })),
         h('span', { class: 'when', text: whenShort(e.createdAt) }), del));
@@ -1299,17 +1311,21 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
     }
     prevBtn.addEventListener('click', function () { showStep(step - 1, true); });
     nextBtn.addEventListener('click', function () { if (step < STEPS.length - 1) showStep(step + 1, true); else finish(); });
-    function removeEntry(id) {
+    /* fromRow: deleted straight from the table, so the table and the form in progress stay where they are */
+    function removeEntry(id, fromRow) {
       var wasDraft = drafts.has(id), back = fromTable;
       entries.delete(id);
       unsynced.delete(id);
       drafts.delete(id);
       clearTimeout(timers.get(id));
-      if (resumable) forgetOpen();
+      if (resumable && id === curId) forgetOpen();
       lsSave();
-      begin();
-      if (back) showTab('table');
-      window.scrollTo(0, 0);
+      if (!fromRow || id === curId) begin();
+      if (fromRow) { renderTable(); tabTable.focus({ preventScroll: true }); }
+      else {
+        if (back) showTab('table');
+        window.scrollTo(0, 0);
+      }
       if (col && !wasDraft) {
         col.doc(id).delete().catch(function () { errored = true; updateStatus(); });
       }
@@ -1379,7 +1395,7 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
       var rows = tableRows();
       tbody.replaceChildren();
       if (!rows.length) {
-        tbody.append(h('tr', null, h('td', { colspan: HEAD.length, class: 'none', text: W.emptyTable })));
+        tbody.append(h('tr', null, h('td', { colspan: HEAD.length + 1, class: 'none', text: W.emptyTable })));
         return;
       }
       rows.forEach(function (r) {
@@ -1388,6 +1404,7 @@ td .cell { white-space: pre-wrap; overflow-wrap: anywhere; }
         r.forEach(function (c, i) {
           tds.push(h('td', { class: c ? '' : 'empty', 'data-label': HEAD[i] }, h('div', { class: 'cell', text: c || '—' })));
         });
+        tds.push(h('td', { class: 'row-del' }, deleteButton(function () { removeEntry(r.id, true); }, r.meta)));
         var tr = h('tr', { class: 'click', tabindex: wide.matches ? '0' : null, 'aria-label': wide.matches ? r.meta : null }, tds);
         tr.addEventListener('click', function () { if (!String(window.getSelection())) openEntry(r.id); });
         tr.addEventListener('keydown', function (ev) { if (ev.target === tr && ev.key === 'Enter') openEntry(r.id); });
