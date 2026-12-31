@@ -3,3 +3,4 @@ mood-journal-1.pdf
 .claude/
 node_modules/
 www/
+.DS_Store
