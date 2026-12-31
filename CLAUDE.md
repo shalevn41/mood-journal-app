@@ -2,7 +2,45 @@
 
 ## What this project is
 
-A Hebrew, right-to-left mood journal (a CBT-style thought record). The owner built a working version as a single web page. That page is the source of truth and lives at `reference/original-artifact.html`. This project turns it into a real phone app.
+A Hebrew, right-to-left mood journal (a CBT-style thought record). The owner built a working version as a single web page. That page lives at `reference/original-artifact.html`. This project turns it into a real phone app.
+
+## Where things stand (31 December 2026): read this first
+
+The app is built and in use. The source of truth is `index.html` on `main`, never the reference page: the reference is the October original, with one journal and the old look, kept only as history.
+
+| What | State |
+|---|---|
+| Journals | Six, all working, each with its own saved data |
+| Design | "Moon", approved and live |
+| Website | https://shalevn41.github.io/mood-journal-app/ is published automatically from `main`, so every push to `main` reaches the owner's phone |
+| iPhone app (Capacitor, `ios/`) | The project exists. Its bundled copy is made on the owner's Mac by `npm run ios` and is only as new as the last run |
+| Android app | Not started, there is no `android/` folder |
+| App stores | Not started. This is the next goal, together with a new list of changes that the owner will bring |
+
+For a change in look, show the owner sketches before touching the app.
+
+## Mandatory rule: everything is saved everywhere, every time (owner's decision, 31 December 2026)
+
+Nothing done on this app may exist in one place only. This holds for every session, on the owner's Mac or in the cloud, and for every change: code, texts, design, plans and decisions.
+
+At the start of every session, before touching anything:
+
+1. Run `git status`. If there is work that was not saved, show it to the owner first and never discard it.
+2. Run `git fetch --all`, then `git pull --ff-only` on `main`. If it refuses, stop and explain; never force or reset.
+3. Read the top entry of `docs/WORKLOG.md` and tell the owner in one or two sentences where we stopped.
+
+After every finished piece of work, and always before ending a session, even when the work is only half done:
+
+1. Add an entry at the top of `docs/WORKLOG.md`, in Hebrew: date, what was done, what was decided, where we stopped, what is next, and the branch if it is not on `main`. Update "Where things stand" above when it changed.
+2. Commit and push to GitHub. The owner has approved this in advance. Work he has not approved yet is pushed to its own branch, never to `main`, because `main` goes straight to the website and his phone. Merge to `main` only after he approves that change.
+3. After a merge to `main`, bring the owner's Mac up to date: `git pull --ff-only` in `~/mood-journal-app`, then `npm run build` and `npx cap copy ios`, so the iPhone project holds the same version (use `npm run sync` instead if packages changed). A session that cannot reach the Mac says so to the owner and writes it in the work log.
+4. Check, do not assume: `git status` is clean, `git rev-parse HEAD` equals the same branch on `origin`, and `VERSION` on the website equals `sw.js` on `main`. Then tell the owner in a short table what is saved where, including anything that failed.
+
+The repository is public. The work log never contains journal entries, health details, or personal or contact details of the owner, the psychologist or anyone else.
+
+After changing any app file, raise `VERSION` in `sw.js`, or phones will keep the old copy. A new app file must also be added to `FILES` in `sw.js` and to `scripts/build-www.mjs`.
+
+Entries exist only on the device where they were written, not in this repository. Never rename the storage keys or databases, and never change an entry's fields without a way to read old entries. The website and the iPhone app keep separate storage: entries do not move from one to the other by themselves.
 
 ## The approved design: "moon" (December 2026)
 
@@ -38,7 +76,9 @@ Also adjust the small status text only where it would otherwise be false (for ex
 
 Keep as they are: the data model, the localStorage backup under the key `mood-journal-1`, the autosave behaviour (about 700 ms after typing, flush when the page is hidden), and the PDF builder (canvas pages to JPEG to a landscape A4 PDF, with the right-to-left columns and the date and time column).
 
-## How to do stage 1 without drifting from the original
+## How stage 1 was done (finished in October 2026, never repeat it)
+
+History only. Copying the reference over `index.html` today would erase five journals and the approved design.
 
 1. Copy `reference/original-artifact.html` into the app as `index.html` verbatim, before changing anything. Run it and confirm it renders (it will say it is saving on this device only, because the Claude runtime is missing; that is expected).
 2. Make the three replacements from the table above in place, one at a time, testing after each.
@@ -99,7 +139,7 @@ Screen look switch (added December 2026): a small button in the top row of every
 
 ## Technical choices
 
-Plain JavaScript, no UI framework, so nothing can drift visually. Vite for building. Later, Capacitor wraps the built web app for Android and iOS. Do not rewrite the app in React Native or Flutter.
+Plain JavaScript, no UI framework, so nothing can drift visually. `npm run build` (`scripts/build-www.mjs`) copies the app into `www/`, and Capacitor wraps that for iOS, and later Android. Do not rewrite the app in React Native or Flutter.
 
 ## How to work with the owner
 
@@ -122,8 +162,8 @@ Do not add the logo or the name of any third-party organization. The printed wor
 
 ## Roadmap (one stage at a time, wait for the owner's approval between stages)
 
-1. Standalone web app, identical to the reference, working offline with local storage.
-2. Installable on the phone from the browser (web app manifest and service worker).
-3. Capacitor wrapper: Android first, then iOS.
-4. Store listings, privacy policy, icon and splash screen.
+1. Done: standalone web app, working offline with local storage.
+2. Done: installable on the phone from the browser (web app manifest and service worker).
+3. Capacitor wrapper: iOS done, Android not started.
+4. Next: store listings, privacy policy, icon and splash screen.
 5. Optional: accounts and cloud sync, then a therapist view. Only after the owner has talked to real therapists.
